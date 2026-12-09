@@ -131,16 +131,19 @@
     <string name="cert_subject">Subject</string>
     <string name="cert_issuer">Issuer</string>
     <string name="cert_downloading">Downloading…</string>
-    <string name="cert_download">Download from aasdk</string>
-    <string name="cert_downloaded">Certificate downloaded.</string>
+    <string name="cert_aasdk_files">Choose the aasdk certificate files</string>
+    <string name="cert_aasdk_files_sub">Pick headunit.crt and headunit.key together. Gearslip checks each against a fixed SHA-256 before using it, and downloads nothing</string>
+    <string name="cert_aasdk_done">Certificate installed.</string>
+    <string name="cert_aasdk_failed">Could not use those files: %1$s</string>
+    <string name="cert_remove_aasdk">Remove aasdk certificate</string>
+    <string name="cert_removed_aasdk">Removed the aasdk certificate.</string>
+    <string name="cert_kind_aasdk">aasdk certificate: %1$s</string>
+    <string name="cert_aasdk_footer">Car won\'t connect? Some cars from around 2020 on reject the aasdk certificate, so import your own instead. Changes take effect on the next connection.</string>
     <string name="cert_download_failed">Download failed: %1$s</string>
-    <string name="cert_download_sub">The certificate the open-source aasdk project publishes on GitHub. Most cars accept it, but some from around 2020 on reject it</string>
     <string name="cert_import">Import my own file</string>
     <string name="cert_import_sub">A .p12 file with its private key. Use your own when your car rejects the aasdk certificate</string>
     <string name="cert_remove_imported">Remove imported certificate</string>
-    <string name="cert_remove_downloaded">Remove downloaded certificate</string>
     <string name="cert_removed_imported">Removed the imported certificate.</string>
-    <string name="cert_removed_downloaded">Removed the downloaded certificate.</string>
     <string name="cert_imported">Certificate imported.</string>
     <string name="cert_import_failed">Could not import: wrong password, or not a PKCS#12 file with a private key.</string>
     <string name="cert_password_title">Certificate password</string>
@@ -152,7 +155,6 @@
     <string name="cancel">Cancel</string>
     <string name="cert_none">None loaded (self-signed; cars reject it)</string>
     <string name="cert_kind_imported">Imported: %1$s</string>
-    <string name="cert_kind_downloaded">Downloaded: %1$s</string>
     <string name="cert_kind_adb">Staged over adb: %1$s</string>
     <string name="cert_kind_self">Self-signed: %1$s</string>
 
@@ -355,32 +357,10 @@
     <string name="help_readable_detail">Android hides what notifications say while it shares audio. Run this too, and Gearslip lifts that only while music goes to the car.</string>
     <string name="help_which_cars_body">Most cars accept the aasdk certificate. Starting around 2020, some cars added newer security checks that reject it, and in those cars Gearslip needs a certificate of your own.</string>
 
-    <!-- Updates -->
-    <string name="update_downloaded_ask">Downloaded. Android asks before it installs.</string>
-    <string name="update_install">Install</string>
-    <string name="update_download_now">Download it now. Android asks before it installs.</string>
     <string name="update_try_again">Try again</string>
-    <string name="update_update">Update</string>
-    <string name="update_checking">Checking…</string>
-    <string name="update_latest">You have the latest version</string>
     <string name="update_download">Download</string>
-    <string name="update_check_now">Check now</string>
-    <string name="update_check_auto">Check automatically</string>
-    <string name="update_once_a_day">Once a day</string>
-    <string name="update_silent">Install updates by itself</string>
-    <string name="update_silent_sub">Finished releases only, on Wi-Fi, when no car is connected</string>
-    <string name="update_installed_title">Gearslip updated to %1$s</string>
-    <string name="update_installed_text">Installed on Wi-Fi while no car was connected.</string>
 
     <!--  -->
-    <string name="update_unplug_first">Unplug from the car to install. Installing closes Gearslip.</string>
-    <string name="update_card_title">Gearslip %1$s is out</string>
-    <string name="update_downloading">Downloading… %1$d%%</string>
-    <string name="update_debug_manual">Debug builds check only when you tap Check now</string>
-    <string name="update_checks_daily">Gearslip checks once a day</string>
-    <string name="update_version_out">Version %1$s is out</string>
-    <string name="update_version_ready">Version %1$s is ready to install</string>
-    <string name="update_dialog_status">Version %1$s. %2$s.</string>
 
     <!-- About and support -->
     <string name="about_bmac_sub" formatted="false">Give once or monthly, by card</string>
@@ -412,15 +392,16 @@
     <string name="certsetup_title">Certificate Setup</string>
     <string name="certsetup_installed">Certificate installed.</string>
     <string name="certsetup_continue">Continue</string>
-    <string name="certsetup_failed">Download failed</string>
+    <string name="certsetup_failed">Could not use those files</string>
     <string name="certsetup_retry">Retry</string>
     <string name="certsetup_import_sub">A .p12 file with its private key. Use your own when your car rejects the aasdk certificate.</string>
     <string name="certsetup_skip">Skip car connection setup</string>
 
     <!--  -->
     <string name="certsetup_loaded">Cars accept only Google-issued certificates, and you have one loaded.</string>
-    <string name="certsetup_choose">Cars accept only Google-issued certificates. Gearslip doesn\'t include one, so choose where yours comes from.</string>
-    <string name="certsetup_aasdk_sub">The open-source aasdk project publishes this certificate at github.com/opencardev/aasdk. Most cars accept it. Some from around 2020 on reject it, and then you need to import your own.</string>
+    <string name="certsetup_choose">Cars accept only Google-issued certificates. Gearslip doesn\'t include one or download one, so you supply the files yourself.</string>
+    <string name="certsetup_aasdk_sub">The files come from the open-source aasdk project (github.com/opencardev/aasdk, folder cert). Gearslip never downloads them and refuses any file that does not match its fixed SHA-256. Most cars accept this certificate. Some from around 2020 on reject it, and then you need to import your own.</string>
+    <string name="certsetup_aasdk_steps">Cars accept only Google-issued certificates, and Gearslip can\'t include one. Before your first connection, get headunit.crt and headunit.key from the aasdk project on a computer or another device (github.com/opencardev/aasdk, folder cert), copy both to this phone, then choose them below.</string>
 
     <!-- Storage -->
     <string name="storage_title">Gearslip storage</string>
@@ -1014,7 +995,6 @@
     <string name="certsetup_installed_hint">If your car won\'t connect, it may reject this certificate. Import your own under General, then Certificate.</string>
 
     <!--  -->
-    <string name="cert_downloaded_footer">Car won\'t connect? Some cars from around 2020 on reject the aasdk certificate, so import your own instead. Changes take effect on the next connection.</string>
 
     <!-- Shown on the car screen once a drive, when the phone gets hot and Gearslip lowers the picture's quality to cool it. -->
     <string name="hot_phone_toast">The phone is hot, so the picture is lighter until it cools</string>
@@ -1193,12 +1173,6 @@
     <string name="logs_none">No earlier logs yet. Each time Gearslip starts, it begins a new one.</string>
     <string name="github">GitHub</string>
     <string name="guide_navigate">Navigate</string>
-    <string name="update_mode_off">Check only when I ask</string>
-    <string name="update_mode_off_sub">Use Check now below.</string>
-    <string name="update_mode_ask">Tell me first</string>
-    <string name="update_mode_ask_sub">A notification says a new version is ready.</string>
-    <string name="update_mode_auto">Install automatically</string>
-    <string name="update_mode_auto_sub">Three days after release, on Wi-Fi with no car connected.</string>
     <string name="perm_section">App permissions</string>
     <string name="perm_footer">Every permission is optional. Each one turns on only the feature it names.</string>
     <string name="perm_allowed">Allowed</string>

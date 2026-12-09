@@ -12,13 +12,15 @@ object CarEndpoint {
     const val MIN_PORT = 1024L
     const val MAX_PORT = 65535L
 
-    /** The four bytes of a dotted IPv4 literal such as "192.168.43.1", or null for anything else (names, IPv6, short forms). */
+    /** The four bytes of a dotted IPv4 literal such as "192.168.43.1", or null for anything else (names, IPv6, short forms, leading zeros). */
     fun parseIpv4(text: String): IntArray? {
         val parts = text.split('.')
         if (parts.size != 4) return null
         val out = IntArray(4)
         for ((i, part) in parts.withIndex()) {
             if (part.isEmpty() || part.length > 3 || !part.all { it in '0'..'9' }) return null
+            // "010" is 10 to some resolvers and 8 (octal) to others, so a leading zero is refused.
+            if (part.length > 1 && part[0] == '0') return null
             val value = part.toInt()
             if (value > 255) return null
             out[i] = value

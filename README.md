@@ -5,7 +5,7 @@
 Gearslip is an Android app that puts your phone's maps, music, calls, and messages on your
 car's screen, in place of Android Auto. An Android Auto alternative built for everyone.
 
-[<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/twinksoftware/gearslip)
+[<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/rjrossi/Gearslip)
 
 ![Vela Maps navigating on the car screen, with the music player beside the map](docs/screenshots/navigation.png)
 
@@ -83,10 +83,11 @@ Questions, ideas? [Join the discussion on Matrix](https://matrix.to/#/!mf0_mgBd5
 
 ## Install
 
-1. Install Gearslip from [the releases page](https://github.com/twinksoftware/Gearslip/releases)
+1. Install Gearslip from [the releases page](https://github.com/rjrossi/Gearslip/releases)
    or through Obtainium.
-2. Open it. Setup asks where your Android Auto certificate comes from, then for one
-   permission at a time, each with a plain reason. A help screen in the car answers the rest.
+2. Get the two certificate files first (see "Certificate" below). Open Gearslip. Setup asks
+   you to choose them, then asks for one permission at a time, each with a plain reason. A
+   help screen in the car answers the rest.
 3. Plug the phone into the car's USB port. In a car with wireless Android Auto, pair the
    phone with the car over Bluetooth, then tap Connect wirelessly and pick the car.
 
@@ -98,7 +99,7 @@ From then on, Gearslip connects whenever the car's Bluetooth does.
 > setting blocks USB data, so the car never sees the phone, even with a data cable.
 
 Gearslip does not update itself and never checks for updates. Install a new version
-yourself from the [releases page](https://github.com/twinksoftware/Gearslip/releases), and
+yourself from the [releases page](https://github.com/rjrossi/Gearslip/releases), and
 check it as described below.
 
 ### Offline and online builds
@@ -114,11 +115,12 @@ for wireless Android Auto and the features that fetch things.
 ./gradlew :gearslip:assembleOnlineRelease
 ```
 
-Without a network, put what Gearslip needs on the phone yourself: a certificate through
-Settings > Certificate (or `adb push`, as in the app), and speech models in
+Without a network, put what Gearslip needs on the phone yourself: the certificate files
+through Settings > Certificate (see "Certificate" below), and speech models in
 `Android/data/app.seb3thehacker.gearslip/files/speech/<model id>/` (for example `kroko-en/`),
 holding the files the model needs (`encoder.onnx`, `decoder.onnx`, `joiner.onnx`,
-`tokens.txt`). Gearslip copies them in the next time it starts. A 2018 Ford Fiesta with
+`tokens.txt`). Gearslip copies them in the next time it starts, but only files whose
+SHA-256 matches the value built into the app; downloads are checked the same way. A 2018 Ford Fiesta with
 SYNC 3 is a cable car, so the offline build fits it.
 
 ### Verify your download
@@ -239,9 +241,22 @@ the protocol comes from public open-source projects such as
 [aasdk](https://github.com/opencardev/aasdk) and open-android-auto, and it contains none
 of Google's Android Auto code.
 
-Gearslip ships without a certificate. On first launch you choose where yours comes from:
-download the one the aasdk project publishes, or import a file of your own. The
-certificate stays on your phone. Gearslip never uploads, backs up, or logs it.
+### Certificate
+
+Cars accept only Google-issued certificates, and Gearslip ships without one and never
+downloads one. The aasdk project publishes a head unit certificate that most cars accept.
+Gearslip does not bundle it: it is issued to another company's head unit (JVC Kenwood, signed by Google), and the aasdk
+repository's licence does not clearly cover redistributing it inside an app. So you bring it:
+
+1. On a computer or another device, get `headunit.crt` and `headunit.key` from the `cert`
+   folder at [github.com/opencardev/aasdk](https://github.com/opencardev/aasdk).
+2. Copy both to the phone.
+3. In Gearslip's first-run screen (or Settings > Certificate), choose both files together.
+
+Gearslip checks each file against a SHA-256 built into the app and refuses anything else, so
+a swapped file is rejected. If your car rejects this certificate (some from around 2020 on
+do), you can import a PKCS#12 file of your own instead; that one is not checked against a
+pin. The certificate stays on your phone. Gearslip never uploads, backs up, or logs it.
 
 **Why "Gearslip"?** The Android Auto app's package name is
 `com.google.android.projection.gearhead`. Gearslip keeps the gear and adds slip, for slipping

@@ -91,7 +91,17 @@ object ServiceDiscovery {
         val codecName: String get() = CODECS[codecType] ?: "unknown($codecType)"
     }
 
-    class AudioConfig(val sampleRate: Int, val bits: Int, val channels: Int)
+    class AudioConfig(val sampleRate: Int, val bits: Int, val channels: Int) {
+        /**
+         * Whether the car's numbers describe real PCM. They come from the car and size audio
+         * buffers, so anything outside what a car plausibly offers is dropped rather than used.
+         */
+        fun isValid(): Boolean = sampleRate in 8_000..192_000 && bits in VALID_BITS && channels in 1..8
+
+        companion object {
+            private val VALID_BITS = setOf(8, 16, 24, 32)
+        }
+    }
 
     class AudioService(
         val serviceId: Int,
@@ -116,19 +126,21 @@ object ServiceDiscovery {
             val sinkFields = Wire.fields(sink)
             val audioConfigs = Wire.allBytes(sinkFields, 3)
             if (audioConfigs.isEmpty()) continue
+            val validConfigs = audioConfigs.map {
+                val f = Wire.fields(it)
+                AudioConfig(
+                    sampleRate = Wire.varint(f, 1)?.toInt() ?: 48_000,
+                    bits = Wire.varint(f, 2)?.toInt() ?: 16,
+                    channels = Wire.varint(f, 3)?.toInt() ?: 2,
+                )
+            }.filter { it.isValid() }
+            if (validConfigs.isEmpty()) continue
             add(
                 AudioService(
                     serviceId = id,
                     streamType = Wire.varint(sinkFields, 2)?.toInt() ?: 0,
                     codecType = Wire.varint(sinkFields, 1)?.toInt() ?: 1,
-                    configs = audioConfigs.map {
-                        val f = Wire.fields(it)
-                        AudioConfig(
-                            sampleRate = Wire.varint(f, 1)?.toInt() ?: 48_000,
-                            bits = Wire.varint(f, 2)?.toInt() ?: 16,
-                            channels = Wire.varint(f, 3)?.toInt() ?: 2,
-                        )
-                    },
+                    configs = validConfigs,
                 ),
             )
         }
@@ -191,17 +203,17 @@ object ServiceDiscovery {
             val id = serviceId(service) ?: continue
             val source = Wire.fields(Wire.bytes(service, 5) ?: continue)
             val f = Wire.fields(Wire.bytes(source, 2) ?: continue)
+            val mic = AudioConfig(
+                sampleRate = Wire.varint(f, 1)?.toInt() ?: 16_000,
+                bits = Wire.varint(f, 2)?.toInt() ?: 16,
+                channels = Wire.varint(f, 3)?.toInt() ?: 1,
+            )
+            if (!mic.isValid()) continue
             return AudioService(
                 serviceId = id,
                 streamType = 0,
                 codecType = Wire.varint(source, 1)?.toInt() ?: CODEC_PCM,
-                configs = listOf(
-                    AudioConfig(
-                        sampleRate = Wire.varint(f, 1)?.toInt() ?: 16_000,
-                        bits = Wire.varint(f, 2)?.toInt() ?: 16,
-                        channels = Wire.varint(f, 3)?.toInt() ?: 1,
-                    ),
-                ),
+                configs = listOf(mic),
             )
         }
         return null

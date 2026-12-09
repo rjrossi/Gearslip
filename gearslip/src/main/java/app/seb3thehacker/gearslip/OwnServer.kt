@@ -25,8 +25,8 @@ object OwnServer {
     /**
      * Where to send a call: the address as typed when it already names a path for it (whisper.cpp's
      * server answers on /inference, say), otherwise [path] under it. When the driver left the scheme
-     * off, "http://" is added for a server on the local network ([isLocalHost]) and "https://" for
-     * anything else, so a bare public address is never sent in the clear.
+     * off, "http://" is added for a literal private IP address or localhost ([isLocalHost]) and
+     * "https://" for anything else, so a name is never sent in the clear.
      */
     fun endpoint(address: String, path: String, alreadyThere: List<String>): URL {
         var base = address.trim().trimEnd('/')
@@ -46,20 +46,25 @@ object OwnServer {
 
     /**
      * Whether [host] is on the phone or its local network, the only place plain http is allowed:
-     * localhost, a name with no dot or ending in ".local", an IPv4 loopback, private or link-local
-     * address, or an IPv6 loopback, unique-local or link-local one. Names are never looked up.
+     * "localhost", an IPv4 loopback, private or link-local literal, or an IPv6 loopback,
+     * unique-local or link-local literal. Other names (a dotless "intranet", "printer.local")
+     * are refused: a network can steer a name to a public host, and the key and the recording
+     * would then cross the open. Names are never looked up.
      */
     fun isLocalHost(host: String): Boolean {
         val h = host.lowercase().trimEnd('.')
         if (h.isEmpty()) return false
-        if (h == "localhost" || h.endsWith(".local") || h.endsWith(".localhost")) return true
+        if (h == "localhost") return true
         val v4 = Regex("""(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})""").matchEntire(h)
         if (v4 != null) {
-            val (a, b) = v4.groupValues[1].toInt() to v4.groupValues[2].toInt()
+            val octets = v4.groupValues.drop(1)
+            // No leading zeros ("010" reads as octal in some resolvers) and each octet at most 255.
+            if (octets.any { (it.length > 1 && it[0] == '0') || it.toInt() > 255 }) return false
+            val (a, b) = octets[0].toInt() to octets[1].toInt()
             return a == 127 || a == 10 || (a == 172 && b in 16..31) || (a == 192 && b == 168) || (a == 169 && b == 254)
         }
         if (h.contains(':')) return h == "::1" || h.startsWith("fe80:") || h.startsWith("fc") || h.startsWith("fd")
-        return !h.contains('.')
+        return false
     }
 
     /** POSTs [body] and returns the reply's text; [Failed] for a refusal or no answer. */

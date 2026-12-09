@@ -15,8 +15,10 @@ import java.security.cert.X509Certificate
  *
  *  1. **Imported** in the app (Settings > Certificate): a PKCS#12 file plus its password,
  *     copied into the app's private storage.
- *  2. **Downloaded** from the public opencardev/aasdk repository. Fetched only when the
- *     user asks; the app never ships or hosts the certificate.
+ *  2. **aasdk files** (headunit.crt and headunit.key from the public opencardev/aasdk
+ *     repository) that the user picks from their own storage. Accepted only when their
+ *     SHA-256 matches the pinned values in [AasdkCertFiles]. The app never ships, hosts
+ *     or downloads the certificate.
  *  3. **Staged over adb** into the app's external files directory, the way the spike has
  *     always done it. Still honoured, so existing setups keep working untouched:
  *
@@ -37,7 +39,7 @@ object CertProvider {
     private const val DEFAULT_PASSWORD = "aaspike"
     private const val IMPORT_DIR = "identity"
 
-    enum class Kind { IMPORTED, DOWNLOADED, ADB_STAGED, SELF_SIGNED }
+    enum class Kind { IMPORTED, AASDK, ADB_STAGED, SELF_SIGNED }
 
     class Identity(
         val keyStore: KeyStore,
@@ -71,7 +73,7 @@ object CertProvider {
     /**
      * Unlocking a PKCS#12 file takes about a second on a Pixel 6, which a head unit waiting for
      * its first reply may not wait out. So the unlocked identity is kept, keyed on the files it
-     * could come from: importing, downloading, removing or pushing a cert changes the key.
+     * could come from: importing, removing or pushing a cert changes the key.
      */
     @Volatile private var cached: Pair<String, Identity>? = null
 
@@ -79,7 +81,7 @@ object CertProvider {
         val dir = context.getExternalFilesDir(null)
         val files = listOf(
             importedFile(context, P12_NAME),
-            downloadedFile(context, P12_NAME),
+            aasdkFile(context, P12_NAME),
             dir?.let { File(it, P12_NAME) },
             dir?.let { File(it, PASS_NAME) },
         )
@@ -107,11 +109,11 @@ object CertProvider {
             }.onFailure { log.e("could not load the imported certificate - trying the next source", it) }
         }
 
-        val downloaded = downloadedFile(context, P12_NAME)
+        val downloaded = aasdkFile(context, P12_NAME)
         if (downloaded.isFile) {
             runCatching {
-                return loadP12(downloaded, DEFAULT_PASSWORD, "downloaded certificate", Kind.DOWNLOADED)
-            }.onFailure { log.e("could not load the downloaded certificate - trying the next source", it) }
+                return loadP12(downloaded, DEFAULT_PASSWORD, "aasdk certificate", Kind.AASDK)
+            }.onFailure { log.e("could not load the aasdk certificate - trying the next source", it) }
         }
 
         val dir = context.getExternalFilesDir(null)
@@ -157,33 +159,33 @@ object CertProvider {
 
     fun hasImported(context: Context): Boolean = importedFile(context, P12_NAME).isFile
 
-    /** Whether a downloaded certificate is stored (may or may not also be imported). */
-    fun hasDownloaded(context: Context): Boolean = downloadedFile(context, P12_NAME).isFile
+    /** Whether an aasdk certificate is stored (may or may not also be imported). */
+    fun hasAasdk(context: Context): Boolean = aasdkFile(context, P12_NAME).isFile
 
-    /** Drops the imported identity; the next source in line (downloaded, adb-staged, then self-signed) takes over. */
+    /** Drops the imported identity; the next source in line (aasdk, adb-staged, then self-signed) takes over. */
     fun removeImported(context: Context) {
         importedFile(context, P12_NAME).delete()
         importedFile(context, PASS_NAME).delete()
         log.i("removed the imported certificate")
     }
 
-    /** Drops the downloaded identity. */
-    fun removeDownloaded(context: Context) {
-        downloadedFile(context, P12_NAME).delete()
-        downloadedFile(context, PASS_NAME).delete()
-        log.i("removed the downloaded certificate")
+    /** Drops the aasdk identity. */
+    fun removeAasdk(context: Context) {
+        aasdkFile(context, P12_NAME).delete()
+        aasdkFile(context, PASS_NAME).delete()
+        log.i("removed the aasdk certificate")
     }
 
-    /** Whether any certificate is available (imported, downloaded, or adb-staged). */
+    /** Whether any certificate is available (imported, aasdk, or adb-staged). */
     fun hasAnyCert(context: Context): Boolean =
-        hasImported(context) || hasDownloaded(context) || hasAdbStaged(context)
+        hasImported(context) || hasAasdk(context) || hasAdbStaged(context)
 
     private fun hasAdbStaged(context: Context): Boolean =
         context.getExternalFilesDir(null)?.let { File(it, P12_NAME).isFile } == true
 
     /**
      * Validates raw PKCS#12 bytes with [password] and, if good, writes them as the imported
-     * identity. Used when the app assembles a certificate in memory (e.g. from a download)
+     * identity. Used when the app assembles a certificate in memory 
      * rather than importing from a file picker.
      */
     fun importFromBytes(context: Context, p12Bytes: ByteArray, password: String): Identity {
@@ -204,36 +206,57 @@ object CertProvider {
     }
 
     /**
-     * Downloads the publicly available head unit certificate from the opencardev/aasdk
-     * repository, converts it from PEM to PKCS#12, and stores it ready for use.
-     * Runs synchronously (caller is responsible for threading). Throws on any failure.
+     * Stores the aasdk head unit certificate from the files the user picked (headunit.crt and
+     * headunit.key). Each is read with a size cap and checked against the pinned hashes in
+     * [AasdkCertFiles] before anything is parsed or stored. Runs synchronously (caller is
+     * responsible for threading). Throws a readable message on any failure.
      */
-    fun downloadAndImport(context: Context): Identity {
-        val download = CertDownloader.fetch()
-        val result = PemKeyParser.build(download.certificatePem, download.privateKeyPem)
+    fun importAasdk(context: Context, uris: List<Uri>): Identity {
+        val files = AasdkCertFiles.verify(uris.map { readCapped(context, it) })
+        return storeAasdk(context, files)
+    }
 
-        val target = downloadedFile(context, P12_NAME)
+    private fun readCapped(context: Context, uri: Uri): ByteArray {
+        val input = context.contentResolver.openInputStream(uri)
+            ?: throw IllegalArgumentException("could not open a selected file")
+        return input.use {
+            val out = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(4096)
+            while (out.size() <= AasdkCertFiles.MAX_BYTES) {
+                val n = it.read(buffer)
+                if (n < 0) break
+                out.write(buffer, 0, n)
+            }
+            val bytes = out.toByteArray()
+            require(bytes.size <= AasdkCertFiles.MAX_BYTES) { "a selected file is too large to be the aasdk certificate or key" }
+            bytes
+        }
+    }
+
+    internal fun storeAasdk(context: Context, files: AasdkCertFiles.Files): Identity {
+        val result = PemKeyParser.build(files.certificatePem, files.privateKeyPem)
+
+        val target = aasdkFile(context, P12_NAME)
         target.parentFile?.mkdirs()
         val p12Password = DEFAULT_PASSWORD
-        val keyStore = result.keyStore
         val p12Bytes = ByteArrayOutputStream().use { stream ->
-            keyStore.store(stream, p12Password.toCharArray())
+            result.keyStore.store(stream, p12Password.toCharArray())
             stream.toByteArray()
         }
         target.writeBytes(p12Bytes)
-        downloadedFile(context, PASS_NAME).writeText(p12Password)
+        aasdkFile(context, PASS_NAME).writeText(p12Password)
 
-        log.i("downloaded and stored certificate: ${result.certificate.subjectX500Principal}")
-        return Identity(keyStore, result.certificate, p12Password.toCharArray(),
-            "downloaded certificate (opencardev/aasdk)", Kind.DOWNLOADED)
+        log.i("stored the aasdk certificate: ${result.certificate.subjectX500Principal}")
+        return Identity(result.keyStore, result.certificate, p12Password.toCharArray(),
+            "aasdk certificate (checked against its pinned hash)", Kind.AASDK)
     }
 
     // The imported files live in the app's private internal storage (not the external files
     // dir), so other apps cannot read the key, and `adb uninstall` clearing it is expected.
     private fun importedFile(context: Context, name: String) = File(File(context.filesDir, IMPORT_DIR), name)
 
-    private fun downloadedFile(context: Context, name: String) =
-        File(File(context.filesDir, "$IMPORT_DIR-downloaded"), name)
+    private fun aasdkFile(context: Context, name: String) =
+        File(File(context.filesDir, "$IMPORT_DIR-downloaded" /* directory name kept so earlier installs keep their certificate */), name)
 
     private fun importedPassword(context: Context): String =
         importedFile(context, PASS_NAME).takeIf { it.isFile }?.readText().orEmpty()

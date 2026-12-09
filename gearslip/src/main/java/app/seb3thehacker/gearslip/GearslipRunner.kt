@@ -385,6 +385,16 @@ class GearslipRunner(
             }
             return
         }
+        // Once TLS is up, goodbye and error frames must be encrypted too: a plaintext one could be
+        // injected on the link to end the session.
+        // (`tls` is read only once the identity has loaded, so this never waits on it.)
+        if ((messageId == MSG_BYEBYE_REQUEST || messageId == MSG_BYEBYE_RESPONSE ||
+                messageId == MSG_UNEXPECTED_MESSAGE || messageId == MSG_FRAMING_ERROR) &&
+            !frame.encrypted && identityTask.isDone && tls.handshakeComplete
+        ) {
+            log.w("ignoring a plaintext message id $messageId on a secured session")
+            return
+        }
         if (messageId !in setOf(MSG_VERSION_REQUEST, MSG_ENCAPSULATED_SSL, MSG_AUTH_COMPLETE,
                 MSG_BYEBYE_REQUEST, MSG_BYEBYE_RESPONSE, MSG_UNEXPECTED_MESSAGE, MSG_FRAMING_ERROR) &&
             (!frame.encrypted || state != State.DONE && state != State.WAIT_SDR)) return

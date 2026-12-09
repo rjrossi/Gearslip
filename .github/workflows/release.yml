@@ -31,8 +31,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
 
+      # Offline flavor only: there is no online release.
       - name: Build release APK
-        run: ./gradlew :gearslip:assembleRelease
+        run: ./gradlew :gearslip:assembleOfflineRelease
 
       - name: Locate APK
         run: |
@@ -40,10 +41,12 @@ jobs:
           apk=build/Gearslip-release.apk
           test -f "$apk" || { echo "no APK at $apk"; ls -R build | head -50; exit 1; }
 
-      # Present once the offline-mode work lands; fails the build if the APK asks for INTERNET.
+      # Fails the build if the APK asks for INTERNET or the installer permissions. aapt2 lives in
+      # the newest build-tools directory, which is not on PATH.
       - name: Check the APK is offline
-        if: hashFiles('scripts/check-offline.sh') != ''
-        run: bash scripts/check-offline.sh build/Gearslip-release.apk
+        run: |
+          aapt2="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)"
+          PATH="$(dirname "$aapt2"):$PATH" bash scripts/check-offline.sh build/Gearslip-release.apk
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -53,7 +56,7 @@ jobs:
           retention-days: 1
 
   # Signs and publishes. The signing key lives only in this environment's secrets. The environment
-  # takes only v* tags, which only an admin can push, and waits for Seb's approval on GitHub
+  # takes only v* tags, which only an admin can push, and waits for the owner's approval on GitHub
   # before the job runs, so a pushed tag alone can't ship a signed build. The job runs no build
   # code and no third-party action, only the runner's own apksigner and gh.
   sign-and-publish:

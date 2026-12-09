@@ -538,7 +538,12 @@ object WirelessLink {
                 val phoneIp = phoneAddress?.address?.hostAddress.orEmpty()
                 carSubnet = phoneAddress?.let { phoneIp to it.prefixLength }
                 // The car must be on the network it just had the phone join, not somewhere else.
-                if (phoneAddress != null && !CarEndpoint.inSubnet(ip, phoneIp, phoneAddress.prefixLength)) {
+                if (phoneAddress == null) {
+                    log.w("Wi-Fi: the phone got no IPv4 address on the car's network - refusing")
+                    refuseCar("The phone didn't get an IPv4 address on the car's Wi-Fi network.")
+                    return
+                }
+                if (!CarEndpoint.inSubnet(ip, phoneIp, phoneAddress.prefixLength)) {
                     log.w("Wi-Fi: the car's address $ip is outside the network it asked the phone to join - refusing it")
                     refuseCar("The car's address isn't on its own Wi-Fi network.")
                     return

@@ -36,7 +36,7 @@ data class CertSummary(
             val name = friendlyName(cert.subjectX500Principal.name)
             val headline = when (identity.kind) {
                     CertProvider.Kind.IMPORTED -> R.string.cert_kind_imported
-                    CertProvider.Kind.DOWNLOADED -> R.string.cert_kind_downloaded
+                    CertProvider.Kind.AASDK -> R.string.cert_kind_aasdk
                     CertProvider.Kind.ADB_STAGED -> R.string.cert_kind_adb
                     CertProvider.Kind.SELF_SIGNED -> R.string.cert_kind_self
                 }
