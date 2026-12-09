@@ -120,11 +120,16 @@
     <string name="cert_subject">Subjekt</string>
     <string name="cert_issuer">Utfärdare</string>
     <string name="cert_downloading">Laddar ner…</string>
+    <string name="cert_download">Ladda ner från aasdk</string>
+    <string name="cert_downloaded">Certifikatet har laddats ner.</string>
     <string name="cert_download_failed">Nedladdningen misslyckades: %1$s</string>
+    <string name="cert_download_sub">Certifikatet som projektet aasdk, med öppen källkod, publicerar på GitHub. De flesta bilar godtar det, men vissa från omkring 2020 och framåt avvisar det</string>
     <string name="cert_import">Importera min egen fil</string>
     <string name="cert_import_sub">En .p12-fil med sin privata nyckel. Använd din egen när bilen avvisar aasdk-certifikatet</string>
     <string name="cert_remove_imported">Ta bort importerat certifikat</string>
+    <string name="cert_remove_downloaded">Ta bort nedladdat certifikat</string>
     <string name="cert_removed_imported">Det importerade certifikatet har tagits bort.</string>
+    <string name="cert_removed_downloaded">Det nedladdade certifikatet har tagits bort.</string>
     <string name="cert_imported">Certifikatet har importerats.</string>
     <string name="cert_import_failed">Kunde inte importera: fel lösenord, eller inte en PKCS#12-fil med en privat nyckel.</string>
     <string name="cert_password_title">Certifikatets lösenord</string>
@@ -136,6 +141,7 @@
     <string name="cancel">Avbryt</string>
     <string name="cert_none">Inget inläst (självsignerat; bilar avvisar det)</string>
     <string name="cert_kind_imported">Importerat: %1$s</string>
+    <string name="cert_kind_downloaded">Nedladdat: %1$s</string>
     <string name="cert_kind_adb">Placerat via adb: %1$s</string>
     <string name="cert_kind_self">Självsignerat: %1$s</string>
 
@@ -267,9 +273,27 @@
     <string name="help_readable_detail">Android döljer vad aviseringarna säger medan ljud delas. Kör detta också, så häver Gearslip det bara medan musiken går till bilen.</string>
     <string name="help_which_cars_body">De flesta bilar godtar aasdk-certifikatet. Från omkring 2020 lade vissa bilar till nyare säkerhetskontroller som avvisar det, och i de bilarna behöver Gearslip ett eget certifikat från dig.</string>
 
+    <!-- Updates -->
+    <string name="update_downloaded_ask">Nedladdad. Android frågar innan installationen.</string>
+    <string name="update_install">Installera</string>
+    <string name="update_download_now">Ladda ner nu. Android frågar innan installationen.</string>
     <string name="update_try_again">Försök igen</string>
+    <string name="update_update">Uppdatera</string>
+    <string name="update_checking">Kontrollerar…</string>
+    <string name="update_latest">Du har den senaste versionen</string>
     <string name="update_download">Ladda ner</string>
+    <string name="update_check_now">Kontrollera nu</string>
+    <string name="update_check_auto">Kontrollera automatiskt</string>
+    <string name="update_once_a_day">En gång om dagen</string>
 
+    <string name="update_unplug_first">Koppla från bilen för att installera. Installationen stänger Gearslip.</string>
+    <string name="update_card_title">Gearslip %1$s har släppts</string>
+    <string name="update_downloading">Laddar ner… %1$d %%</string>
+    <string name="update_debug_manual">Felsökningsversioner kontrollerar bara när du trycker på Kontrollera nu</string>
+    <string name="update_checks_daily">Gearslip kontrollerar en gång om dagen</string>
+    <string name="update_version_out">Version %1$s har släppts</string>
+    <string name="update_version_ready">Version %1$s är klar att installera</string>
+    <string name="update_dialog_status">Version %1$s. %2$s.</string>
 
     <!-- About and support -->
     <string name="about_bmac_sub" formatted="false">Ge en gång eller varje månad, med kort</string>
@@ -774,6 +798,7 @@
     </plurals>
 
     <string name="certsetup_installed_hint">Om bilen inte ansluter kanske den avvisar det här certifikatet. Importera ditt eget i Inställningar, under Certifikat.</string>
+    <string name="cert_downloaded_footer">Ansluter inte bilen? Vissa bilar från omkring 2020 och framåt avvisar aasdk-certifikatet, så importera ditt eget i stället. Ändringar gäller från nästa anslutning.</string>
 
     <!-- Cluster screen -->
     <string name="car_cluster_video">Svängkort på instrumentskärmen</string>
@@ -870,6 +895,10 @@
     <string name="status_open_settings">Öppna inställningar</string>
     <string name="status_stuck_cable">Bilen visar inte Gearslip än. Dra ur kabeln, vänta några sekunder och sätt i den igen. Om det fortsätter, prova en annan kabel eller USB-port och dela loggen i ett ärende.</string>
     <string name="status_stuck_wireless">Bilen visar inte Gearslip än. Stäng av bilen och starta den igen, eller anslut med kabel. Om det fortsätter, dela loggen i ett ärende.</string>
+    <string name="update_installed_text">Installerad via wifi medan ingen bil var ansluten.</string>
+    <string name="update_installed_title">Gearslip uppdaterad till %1$s</string>
+    <string name="update_silent">Installera uppdateringar själv</string>
+    <string name="update_silent_sub">Bara färdiga versioner, via wifi, när ingen bil är ansluten</string>
     <string name="assist_listening">Lyssnar…</string>
     <string name="assist_one_moment">Ett ögonblick…</string>
     <string name="assist_examples">Prova ”navigate home” eller ”play” och en artist. Säg ”help” för mer.</string>

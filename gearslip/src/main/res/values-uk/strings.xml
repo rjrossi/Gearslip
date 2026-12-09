@@ -120,11 +120,16 @@
     <string name="cert_subject">Суб’єкт</string>
     <string name="cert_issuer">Видавець</string>
     <string name="cert_downloading">Завантаження…</string>
+    <string name="cert_download">Завантажити з aasdk</string>
+    <string name="cert_downloaded">Сертифікат завантажено.</string>
     <string name="cert_download_failed">Не вдалося завантажити: %1$s</string>
+    <string name="cert_download_sub">Сертифікат, який відкритий проєкт aasdk публікує на GitHub. Більшість авто його приймає, але деякі приблизно з 2020 року відхиляють</string>
     <string name="cert_import">Імпортувати власний файл</string>
     <string name="cert_import_sub">Файл .p12 із закритим ключем. Використайте власний, якщо авто відхиляє сертифікат aasdk</string>
     <string name="cert_remove_imported">Видалити імпортований сертифікат</string>
+    <string name="cert_remove_downloaded">Видалити завантажений сертифікат</string>
     <string name="cert_removed_imported">Імпортований сертифікат видалено.</string>
+    <string name="cert_removed_downloaded">Завантажений сертифікат видалено.</string>
     <string name="cert_imported">Сертифікат імпортовано.</string>
     <string name="cert_import_failed">Не вдалося імпортувати: неправильний пароль або це не файл PKCS#12 із закритим ключем.</string>
     <string name="cert_password_title">Пароль сертифіката</string>
@@ -136,6 +141,7 @@
     <string name="cancel">Скасувати</string>
     <string name="cert_none">Не завантажено (самопідписаний; авто його відхиляють)</string>
     <string name="cert_kind_imported">Імпортовано: %1$s</string>
+    <string name="cert_kind_downloaded">Завантажено: %1$s</string>
     <string name="cert_kind_adb">Передано через adb: %1$s</string>
     <string name="cert_kind_self">Самопідписаний: %1$s</string>
 
@@ -267,9 +273,27 @@
     <string name="help_readable_detail">Android ховає текст сповіщень, поки передає звук. Виконайте й це, і Gearslip зніме обмеження лише на час, поки музика йде в авто.</string>
     <string name="help_which_cars_body">Більшість авто приймає сертифікат aasdk. Приблизно з 2020 року в деяких авто з’явилися новіші перевірки безпеки, які його відхиляють, і в них Gearslip потрібен ваш власний сертифікат.</string>
 
+    <!-- Updates -->
+    <string name="update_downloaded_ask">Завантажено. Android запитає перед установленням.</string>
+    <string name="update_install">Установити</string>
+    <string name="update_download_now">Завантажте зараз. Android запитає перед установленням.</string>
     <string name="update_try_again">Спробувати знову</string>
+    <string name="update_update">Оновити</string>
+    <string name="update_checking">Перевірка…</string>
+    <string name="update_latest">У вас остання версія</string>
     <string name="update_download">Завантажити</string>
+    <string name="update_check_now">Перевірити зараз</string>
+    <string name="update_check_auto">Перевіряти автоматично</string>
+    <string name="update_once_a_day">Раз на день</string>
 
+    <string name="update_unplug_first">Від’єднайтеся від авто, щоб установити. Установлення закриє Gearslip.</string>
+    <string name="update_card_title">Вийшов Gearslip %1$s</string>
+    <string name="update_downloading">Завантаження… %1$d%%</string>
+    <string name="update_debug_manual">Налагоджувальні збірки перевіряють, лише коли ви торкаєтеся «Перевірити зараз»</string>
+    <string name="update_checks_daily">Gearslip перевіряє раз на день</string>
+    <string name="update_version_out">Вийшла версія %1$s</string>
+    <string name="update_version_ready">Версія %1$s готова до встановлення</string>
+    <string name="update_dialog_status">Версія %1$s. %2$s.</string>
 
     <!-- About and support -->
     <string name="about_bmac_sub" formatted="false">Разово або щомісяця, карткою</string>
@@ -790,6 +814,7 @@
     </plurals>
 
     <string name="certsetup_installed_hint">Якщо авто не підключається, можливо, воно відхиляє цей сертифікат. Імпортуйте власний у Налаштуваннях, у розділі «Сертифікат».</string>
+    <string name="cert_downloaded_footer">Авто не підключається? Деякі авто приблизно з 2020 року відхиляють сертифікат aasdk, тож імпортуйте власний. Зміни набудуть чинності під час наступного підключення.</string>
 
     <!-- Cluster screen -->
     <string name="car_cluster_video">Картка повороту на приладовій панелі</string>
@@ -890,6 +915,10 @@
     <string name="status_open_settings">Відкрити налаштування</string>
     <string name="status_stuck_cable">Авто ще не показало Gearslip. Від\'єднайте кабель, зачекайте кілька секунд і під\'єднайте знову. Якщо це повторюється, спробуйте інший кабель або порт USB і поділіться журналом в issue.</string>
     <string name="status_stuck_wireless">Авто ще не показало Gearslip. Вимкніть і знову ввімкніть авто або підключіться кабелем. Якщо це повторюється, поділіться журналом в issue.</string>
+    <string name="update_installed_text">Встановлено через Wi-Fi, поки авто не було підключено.</string>
+    <string name="update_installed_title">Gearslip оновлено до %1$s</string>
+    <string name="update_silent">Встановлювати оновлення самостійно</string>
+    <string name="update_silent_sub">Лише готові версії, через Wi-Fi, коли авто не підключено</string>
     <string name="assist_listening">Слухаю…</string>
     <string name="assist_one_moment">Хвилинку…</string>
     <string name="assist_examples">Спробуйте «navigate home» або «play» і виконавця. Скажіть «help», щоб дізнатися більше.</string>

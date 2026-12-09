@@ -120,11 +120,16 @@
     <string name="cert_subject">Konu</string>
     <string name="cert_issuer">Veren</string>
     <string name="cert_downloading">İndiriliyor…</string>
+    <string name="cert_download">aasdk’den indir</string>
+    <string name="cert_downloaded">Sertifika indirildi.</string>
     <string name="cert_download_failed">İndirme başarısız: %1$s</string>
+    <string name="cert_download_sub">Açık kaynaklı aasdk projesinin GitHub’da yayımladığı sertifika. Çoğu araç kabul eder, ancak 2020 civarından sonraki bazı araçlar reddeder</string>
     <string name="cert_import">Kendi dosyamı içe aktar</string>
     <string name="cert_import_sub">Özel anahtarıyla birlikte bir .p12 dosyası. Aracınız aasdk sertifikasını reddederse kendinizinkini kullanın</string>
     <string name="cert_remove_imported">İçe aktarılan sertifikayı kaldır</string>
+    <string name="cert_remove_downloaded">İndirilen sertifikayı kaldır</string>
     <string name="cert_removed_imported">İçe aktarılan sertifika kaldırıldı.</string>
+    <string name="cert_removed_downloaded">İndirilen sertifika kaldırıldı.</string>
     <string name="cert_imported">Sertifika içe aktarıldı.</string>
     <string name="cert_import_failed">İçe aktarılamadı: parola yanlış veya dosya özel anahtarlı bir PKCS#12 dosyası değil.</string>
     <string name="cert_password_title">Sertifika parolası</string>
@@ -136,6 +141,7 @@
     <string name="cancel">İptal</string>
     <string name="cert_none">Yüklü değil (kendinden imzalı; araçlar reddeder)</string>
     <string name="cert_kind_imported">İçe aktarıldı: %1$s</string>
+    <string name="cert_kind_downloaded">İndirildi: %1$s</string>
     <string name="cert_kind_adb">adb ile yerleştirildi: %1$s</string>
     <string name="cert_kind_self">Kendinden imzalı: %1$s</string>
 
@@ -267,9 +273,27 @@
     <string name="help_readable_detail">Android ses paylaşırken bildirimlerin içeriğini gizler. Bunu da çalıştırın, Gearslip bu gizlemeyi yalnızca müzik araca giderken kaldırsın.</string>
     <string name="help_which_cars_body">Çoğu araç aasdk sertifikasını kabul eder. 2020 civarından itibaren bazı araçlar onu reddeden daha yeni güvenlik denetimleri ekledi ve bu araçlarda Gearslip’in size ait bir sertifikaya ihtiyacı var.</string>
 
+    <!-- Updates -->
+    <string name="update_downloaded_ask">İndirildi. Android yüklemeden önce sorar.</string>
+    <string name="update_install">Yükle</string>
+    <string name="update_download_now">Şimdi indirin. Android yüklemeden önce sorar.</string>
     <string name="update_try_again">Yeniden dene</string>
+    <string name="update_update">Güncelle</string>
+    <string name="update_checking">Denetleniyor…</string>
+    <string name="update_latest">En son sürüme sahipsiniz</string>
     <string name="update_download">İndir</string>
+    <string name="update_check_now">Şimdi denetle</string>
+    <string name="update_check_auto">Otomatik denetle</string>
+    <string name="update_once_a_day">Günde bir kez</string>
 
+    <string name="update_unplug_first">Yüklemek için araçtan çıkarın. Yükleme Gearslip’i kapatır.</string>
+    <string name="update_card_title">Gearslip %1$s çıktı</string>
+    <string name="update_downloading">İndiriliyor… %%%1$d</string>
+    <string name="update_debug_manual">Hata ayıklama sürümleri yalnızca Şimdi denetle’ye dokunduğunuzda denetler</string>
+    <string name="update_checks_daily">Gearslip günde bir kez denetler</string>
+    <string name="update_version_out">%1$s sürümü çıktı</string>
+    <string name="update_version_ready">%1$s sürümü yüklenmeye hazır</string>
+    <string name="update_dialog_status">Sürüm %1$s. %2$s.</string>
 
     <!-- About and support -->
     <string name="about_bmac_sub" formatted="false">Kartla bir kez veya aylık bağış yapın</string>
@@ -774,6 +798,7 @@
     </plurals>
 
     <string name="certsetup_installed_hint">Aracınız bağlanmıyorsa bu sertifikayı reddediyor olabilir. Kendinizinkini Ayarlar’da Sertifika altından içe aktarın.</string>
+    <string name="cert_downloaded_footer">Araç bağlanmıyor mu? 2020 civarından sonraki bazı araçlar aasdk sertifikasını reddeder, bu durumda kendinizinkini içe aktarın. Değişiklikler bir sonraki bağlantıda geçerli olur.</string>
 
     <!-- Cluster screen -->
     <string name="car_cluster_video">Gösterge ekranında dönüş kartı</string>
@@ -870,6 +895,10 @@
     <string name="status_open_settings">Ayarları aç</string>
     <string name="status_stuck_cable">Araba henüz Gearslip\'i göstermedi. Kabloyu çıkar, birkaç saniye bekle ve yeniden tak. Sürerse başka bir kablo veya USB bağlantı noktası dene ve günlüğü bir issue\'da paylaş.</string>
     <string name="status_stuck_wireless">Araba henüz Gearslip\'i göstermedi. Arabayı kapatıp yeniden aç ya da kabloyla bağlan. Sürerse günlüğü bir issue\'da paylaş.</string>
+    <string name="update_installed_text">Hiçbir araba bağlı değilken Wi-Fi üzerinden yüklendi.</string>
+    <string name="update_installed_title">Gearslip %1$s sürümüne güncellendi</string>
+    <string name="update_silent">Güncellemeleri kendisi yüklesin</string>
+    <string name="update_silent_sub">Yalnızca tamamlanmış sürümler, Wi-Fi üzerinden, araba bağlı değilken</string>
     <string name="assist_listening">Dinliyorum…</string>
     <string name="assist_one_moment">Bir saniye…</string>
     <string name="assist_examples">“navigate home” ya da “play” ve bir sanatçı adı dene. Daha fazlası için “help” de.</string>

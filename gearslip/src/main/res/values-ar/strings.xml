@@ -120,11 +120,16 @@
     <string name="cert_subject">الموضوع</string>
     <string name="cert_issuer">الجهة المُصدِرة</string>
     <string name="cert_downloading">جارٍ التنزيل…</string>
+    <string name="cert_download">تنزيل من aasdk</string>
+    <string name="cert_downloaded">نُزّلت الشهادة.</string>
     <string name="cert_download_failed">فشل التنزيل: %1$s</string>
+    <string name="cert_download_sub">الشهادة التي ينشرها مشروع aasdk مفتوح المصدر على GitHub. تقبلها معظم السيارات، لكن بعض السيارات من نحو عام 2020 فما بعد ترفضها</string>
     <string name="cert_import">استيراد ملفي الخاص</string>
     <string name="cert_import_sub">ملف ‎.p12 مع مفتاحه الخاص. استخدم ملفك عندما ترفض سيارتك شهادة aasdk</string>
     <string name="cert_remove_imported">إزالة الشهادة المستوردة</string>
+    <string name="cert_remove_downloaded">إزالة الشهادة المنزّلة</string>
     <string name="cert_removed_imported">أُزيلت الشهادة المستوردة.</string>
+    <string name="cert_removed_downloaded">أُزيلت الشهادة المنزّلة.</string>
     <string name="cert_imported">استُوردت الشهادة.</string>
     <string name="cert_import_failed">تعذّر الاستيراد: كلمة المرور خاطئة، أو الملف ليس ملف PKCS#12 يحتوي على مفتاح خاص.</string>
     <string name="cert_password_title">كلمة مرور الشهادة</string>
@@ -136,6 +141,7 @@
     <string name="cancel">إلغاء</string>
     <string name="cert_none">لم تُحمَّل أي شهادة (موقّعة ذاتيًا؛ ترفضها السيارات)</string>
     <string name="cert_kind_imported">مستوردة: %1$s</string>
+    <string name="cert_kind_downloaded">منزّلة: %1$s</string>
     <string name="cert_kind_adb">موضوعة عبر adb: %1$s</string>
     <string name="cert_kind_self">موقّعة ذاتيًا: %1$s</string>
 
@@ -267,9 +273,27 @@
     <string name="help_readable_detail">يخفي Android محتوى الإشعارات أثناء مشاركة الصوت. شغّل هذا أيضًا، فيرفع Gearslip ذلك فقط أثناء ذهاب الموسيقى إلى السيارة.</string>
     <string name="help_which_cars_body">تقبل معظم السيارات شهادة aasdk. منذ نحو عام 2020 أضافت بعض السيارات فحوصات أمان أحدث ترفضها، وفي هذه السيارات يحتاج Gearslip إلى شهادة خاصة بك.</string>
 
+    <!-- Updates -->
+    <string name="update_downloaded_ask">نُزّل. سيسأل Android قبل التثبيت.</string>
+    <string name="update_install">تثبيت</string>
+    <string name="update_download_now">نزّله الآن. سيسأل Android قبل التثبيت.</string>
     <string name="update_try_again">إعادة المحاولة</string>
+    <string name="update_update">تحديث</string>
+    <string name="update_checking">جارٍ التحقق…</string>
+    <string name="update_latest">لديك أحدث إصدار</string>
     <string name="update_download">تنزيل</string>
+    <string name="update_check_now">التحقق الآن</string>
+    <string name="update_check_auto">التحقق تلقائيًا</string>
+    <string name="update_once_a_day">مرة يوميًا</string>
 
+    <string name="update_unplug_first">افصل الهاتف عن السيارة للتثبيت. التثبيت يغلق Gearslip.</string>
+    <string name="update_card_title">صدر Gearslip %1$s</string>
+    <string name="update_downloading">جارٍ التنزيل… %1$d%%</string>
+    <string name="update_debug_manual">إصدارات التصحيح لا تتحقق إلا عند النقر على «التحقق الآن»</string>
+    <string name="update_checks_daily">يتحقق Gearslip مرة يوميًا</string>
+    <string name="update_version_out">صدر الإصدار %1$s</string>
+    <string name="update_version_ready">الإصدار %1$s جاهز للتثبيت</string>
+    <string name="update_dialog_status">الإصدار %1$s. %2$s.</string>
 
     <!-- About and support -->
     <string name="about_bmac_sub" formatted="false">تبرّع مرة أو شهريًا بالبطاقة</string>
@@ -806,6 +830,7 @@
     </plurals>
 
     <string name="certsetup_installed_hint">إذا لم تتصل سيارتك فقد تكون ترفض هذه الشهادة. استورد شهادتك من «الإعدادات»، ضمن «الشهادة».</string>
+    <string name="cert_downloaded_footer">السيارة لا تتصل؟ بعض السيارات من نحو عام 2020 فما بعد ترفض شهادة aasdk، فاستورد شهادتك الخاصة بدلًا منها. تسري التغييرات عند الاتصال التالي.</string>
 
     <!-- Cluster screen -->
     <string name="car_cluster_video">بطاقة المنعطف على شاشة العدادات</string>
@@ -910,6 +935,10 @@
     <string name="status_open_settings">فتح الإعدادات</string>
     <string name="status_stuck_cable">لم تعرض السيارة Gearslip بعد. افصل الكابل، وانتظر بضع ثوانٍ، ثم وصّله من جديد. إذا تكرر ذلك، فجرّب كابلًا أو منفذ USB آخر، وشارك السجل في بلاغ.</string>
     <string name="status_stuck_wireless">لم تعرض السيارة Gearslip بعد. أطفئ السيارة وشغّلها من جديد، أو اتصل بكابل. إذا تكرر ذلك، فشارك السجل في بلاغ.</string>
+    <string name="update_installed_text">ثُبّت عبر Wi-Fi بينما لم تكن أي سيارة متصلة.</string>
+    <string name="update_installed_title">حُدّث Gearslip إلى %1$s</string>
+    <string name="update_silent">تثبيت التحديثات تلقائيًا</string>
+    <string name="update_silent_sub">الإصدارات النهائية فقط، عبر Wi-Fi، عندما لا تكون أي سيارة متصلة</string>
     <string name="assist_listening">جارٍ الاستماع…</string>
     <string name="assist_one_moment">لحظة…</string>
     <string name="assist_examples">جرّب “navigate home” أو “play” ثم اسم فنان. قل “help” للمزيد.</string>

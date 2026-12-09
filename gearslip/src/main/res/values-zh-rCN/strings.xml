@@ -120,11 +120,16 @@
     <string name="cert_subject">主题</string>
     <string name="cert_issuer">颁发者</string>
     <string name="cert_downloading">正在下载…</string>
+    <string name="cert_download">从 aasdk 下载</string>
+    <string name="cert_downloaded">证书已下载。</string>
     <string name="cert_download_failed">下载失败：%1$s</string>
+    <string name="cert_download_sub">开源项目 aasdk 在 GitHub 上发布的证书。大多数车辆都接受，但大约 2020 年以后的部分车辆会拒绝</string>
     <string name="cert_import">导入我自己的文件</string>
     <string name="cert_import_sub">带私钥的 .p12 文件。如果您的车拒绝 aasdk 证书，请使用自己的证书</string>
     <string name="cert_remove_imported">移除导入的证书</string>
+    <string name="cert_remove_downloaded">移除下载的证书</string>
     <string name="cert_removed_imported">已移除导入的证书。</string>
+    <string name="cert_removed_downloaded">已移除下载的证书。</string>
     <string name="cert_imported">证书已导入。</string>
     <string name="cert_import_failed">无法导入：密码错误，或者不是带私钥的 PKCS#12 文件。</string>
     <string name="cert_password_title">证书密码</string>
@@ -136,6 +141,7 @@
     <string name="cancel">取消</string>
     <string name="cert_none">未加载（自签名；车辆会拒绝）</string>
     <string name="cert_kind_imported">已导入：%1$s</string>
+    <string name="cert_kind_downloaded">已下载：%1$s</string>
     <string name="cert_kind_adb">通过 adb 放置：%1$s</string>
     <string name="cert_kind_self">自签名：%1$s</string>
 
@@ -267,9 +273,27 @@
     <string name="help_readable_detail">Android 在共享音频时会隐藏通知内容。也运行这条命令，Gearslip 只会在音乐传到车上时解除隐藏。</string>
     <string name="help_which_cars_body">大多数车接受 aasdk 证书。大约从 2020 年起，部分车辆加入了更新的安全检查，会拒绝它，这些车需要您自己的证书。</string>
 
+    <!-- Updates -->
+    <string name="update_downloaded_ask">已下载。安装前 Android 会询问您。</string>
+    <string name="update_install">安装</string>
+    <string name="update_download_now">现在下载。安装前 Android 会询问您。</string>
     <string name="update_try_again">重试</string>
+    <string name="update_update">更新</string>
+    <string name="update_checking">正在检查…</string>
+    <string name="update_latest">已是最新版本</string>
     <string name="update_download">下载</string>
+    <string name="update_check_now">立即检查</string>
+    <string name="update_check_auto">自动检查</string>
+    <string name="update_once_a_day">每天一次</string>
 
+    <string name="update_unplug_first">请先断开与车的连接再安装。安装会关闭 Gearslip。</string>
+    <string name="update_card_title">Gearslip %1$s 已发布</string>
+    <string name="update_downloading">正在下载… %1$d%%</string>
+    <string name="update_debug_manual">调试版本只在您点按“立即检查”时检查</string>
+    <string name="update_checks_daily">Gearslip 每天检查一次</string>
+    <string name="update_version_out">版本 %1$s 已发布</string>
+    <string name="update_version_ready">版本 %1$s 可以安装了</string>
+    <string name="update_dialog_status">版本 %1$s。%2$s。</string>
 
     <!-- About and support -->
     <string name="about_bmac_sub" formatted="false">用银行卡捐助一次或每月捐助。</string>
@@ -766,6 +790,7 @@
     </plurals>
 
     <string name="certsetup_installed_hint">如果车连不上，可能是它拒绝了这个证书。请在“设置”的“证书”中导入您自己的证书。</string>
+    <string name="cert_downloaded_footer">车连不上？大约 2020 年以后的部分车辆会拒绝 aasdk 证书，请改为导入您自己的证书。更改将在下次连接时生效。</string>
 
     <!-- Cluster screen -->
     <string name="car_cluster_video">仪表屏上的转弯卡片</string>
@@ -860,6 +885,10 @@
     <string name="status_open_settings">打开设置</string>
     <string name="status_stuck_cable">汽车还没有显示 Gearslip。拔下数据线，等几秒钟后重新插上。如果反复出现，请换一根数据线或 USB 接口，并在 issue 中分享日志。</string>
     <string name="status_stuck_wireless">汽车还没有显示 Gearslip。请关闭汽车再重新启动，或改用数据线连接。如果反复出现，请在 issue 中分享日志。</string>
+    <string name="update_installed_text">已在未连接汽车时通过 Wi-Fi 安装。</string>
+    <string name="update_installed_title">Gearslip 已更新到 %1$s</string>
+    <string name="update_silent">自动安装更新</string>
+    <string name="update_silent_sub">仅正式版本，通过 Wi-Fi，在未连接汽车时安装</string>
     <string name="assist_listening">正在聆听…</string>
     <string name="assist_one_moment">请稍候…</string>
     <string name="assist_examples">试试说“navigate home”，或“play”加歌手名。说“help”查看更多。</string>

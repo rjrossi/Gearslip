@@ -120,11 +120,16 @@
     <string name="cert_subject">Subjekt</string>
     <string name="cert_issuer">Vydavatel</string>
     <string name="cert_downloading">Stahování…</string>
+    <string name="cert_download">Stáhnout z aasdk</string>
+    <string name="cert_downloaded">Certifikát stažen.</string>
     <string name="cert_download_failed">Stažení selhalo: %1$s</string>
+    <string name="cert_download_sub">Certifikát, který zveřejňuje open-source projekt aasdk na GitHubu. Většina aut ho přijme, ale některá zhruba od roku 2020 ho odmítají</string>
     <string name="cert_import">Importovat vlastní soubor</string>
     <string name="cert_import_sub">Soubor .p12 se soukromým klíčem. Použijte vlastní, když auto odmítá certifikát aasdk</string>
     <string name="cert_remove_imported">Odebrat importovaný certifikát</string>
+    <string name="cert_remove_downloaded">Odebrat stažený certifikát</string>
     <string name="cert_removed_imported">Importovaný certifikát odebrán.</string>
+    <string name="cert_removed_downloaded">Stažený certifikát odebrán.</string>
     <string name="cert_imported">Certifikát importován.</string>
     <string name="cert_import_failed">Import se nezdařil: špatné heslo nebo to není soubor PKCS#12 se soukromým klíčem.</string>
     <string name="cert_password_title">Heslo certifikátu</string>
@@ -136,6 +141,7 @@
     <string name="cancel">Zrušit</string>
     <string name="cert_none">Žádný načtený (podepsaný sám sebou; auta ho odmítají)</string>
     <string name="cert_kind_imported">Importovaný: %1$s</string>
+    <string name="cert_kind_downloaded">Stažený: %1$s</string>
     <string name="cert_kind_adb">Nahraný přes adb: %1$s</string>
     <string name="cert_kind_self">Podepsaný sám sebou: %1$s</string>
 
@@ -267,9 +273,27 @@
     <string name="help_readable_detail">Android skrývá text oznámení, když sdílí zvuk. Spusťte i tohle a Gearslip to zruší jen po dobu, kdy hudba jde do auta.</string>
     <string name="help_which_cars_body">Většina aut přijme certifikát aasdk. Zhruba od roku 2020 dostala některá auta novější bezpečnostní kontroly, které ho odmítají, a v nich Gearslip potřebuje váš vlastní certifikát.</string>
 
+    <!-- Updates -->
+    <string name="update_downloaded_ask">Staženo. Android se před instalací zeptá.</string>
+    <string name="update_install">Nainstalovat</string>
+    <string name="update_download_now">Stáhněte ji teď. Android se před instalací zeptá.</string>
     <string name="update_try_again">Zkusit znovu</string>
+    <string name="update_update">Aktualizovat</string>
+    <string name="update_checking">Kontrola…</string>
+    <string name="update_latest">Máte nejnovější verzi</string>
     <string name="update_download">Stáhnout</string>
+    <string name="update_check_now">Zkontrolovat teď</string>
+    <string name="update_check_auto">Kontrolovat automaticky</string>
+    <string name="update_once_a_day">Jednou denně</string>
 
+    <string name="update_unplug_first">Pro instalaci se odpojte od auta. Instalace zavře Gearslip.</string>
+    <string name="update_card_title">Vyšel Gearslip %1$s</string>
+    <string name="update_downloading">Stahování… %1$d %%</string>
+    <string name="update_debug_manual">Ladicí verze kontrolují jen po klepnutí na Zkontrolovat teď</string>
+    <string name="update_checks_daily">Gearslip kontroluje jednou denně</string>
+    <string name="update_version_out">Vyšla verze %1$s</string>
+    <string name="update_version_ready">Verze %1$s je připravena k instalaci</string>
+    <string name="update_dialog_status">Verze %1$s. %2$s.</string>
 
     <!-- About and support -->
     <string name="about_bmac_sub" formatted="false">Přispějte jednou nebo měsíčně kartou</string>
@@ -790,6 +814,7 @@
     </plurals>
 
     <string name="certsetup_installed_hint">Pokud se auto nepřipojí, možná tento certifikát odmítá. Importujte vlastní v Nastavení v části Certifikát.</string>
+    <string name="cert_downloaded_footer">Auto se nepřipojí? Některá auta zhruba od roku 2020 odmítají certifikát aasdk, takže importujte vlastní. Změny se projeví při příštím připojení.</string>
 
     <!-- Cluster screen -->
     <string name="car_cluster_video">Karta odbočení na přístrojovém štítu</string>
@@ -890,6 +915,10 @@
     <string name="status_open_settings">Otevřít nastavení</string>
     <string name="status_stuck_cable">Auto zatím Gearslip nezobrazilo. Odpojte kabel, počkejte pár sekund a zapojte ho znovu. Pokud se to opakuje, zkuste jiný kabel nebo port USB a sdílejte protokol v issue.</string>
     <string name="status_stuck_wireless">Auto zatím Gearslip nezobrazilo. Vypněte a znovu zapněte auto, nebo se připojte kabelem. Pokud se to opakuje, sdílejte protokol v issue.</string>
+    <string name="update_installed_text">Nainstalováno přes Wi-Fi, když nebylo připojené žádné auto.</string>
+    <string name="update_installed_title">Gearslip aktualizován na %1$s</string>
+    <string name="update_silent">Instalovat aktualizace samo</string>
+    <string name="update_silent_sub">Jen hotová vydání, přes Wi-Fi, když není připojené žádné auto</string>
     <string name="assist_listening">Poslouchám…</string>
     <string name="assist_one_moment">Okamžik…</string>
     <string name="assist_examples">Zkuste „navigate home“ nebo „play“ a interpreta. Pro víc řekněte „help“.</string>

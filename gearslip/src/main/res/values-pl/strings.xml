@@ -120,11 +120,16 @@
     <string name="cert_subject">Podmiot</string>
     <string name="cert_issuer">Wystawca</string>
     <string name="cert_downloading">Pobieranie…</string>
+    <string name="cert_download">Pobierz z aasdk</string>
+    <string name="cert_downloaded">Certyfikat pobrany.</string>
     <string name="cert_download_failed">Pobieranie nieudane: %1$s</string>
+    <string name="cert_download_sub">Certyfikat, który otwarty projekt aasdk publikuje na GitHubie. Większość samochodów go akceptuje, ale niektóre od około 2020 roku go odrzucają</string>
     <string name="cert_import">Importuj własny plik</string>
     <string name="cert_import_sub">Plik .p12 z kluczem prywatnym. Użyj własnego, gdy samochód odrzuca certyfikat aasdk</string>
     <string name="cert_remove_imported">Usuń zaimportowany certyfikat</string>
+    <string name="cert_remove_downloaded">Usuń pobrany certyfikat</string>
     <string name="cert_removed_imported">Usunięto zaimportowany certyfikat.</string>
+    <string name="cert_removed_downloaded">Usunięto pobrany certyfikat.</string>
     <string name="cert_imported">Certyfikat zaimportowany.</string>
     <string name="cert_import_failed">Nie udało się zaimportować: złe hasło albo to nie jest plik PKCS#12 z kluczem prywatnym.</string>
     <string name="cert_password_title">Hasło certyfikatu</string>
@@ -136,6 +141,7 @@
     <string name="cancel">Anuluj</string>
     <string name="cert_none">Brak (samopodpisany; samochody go odrzucają)</string>
     <string name="cert_kind_imported">Zaimportowany: %1$s</string>
+    <string name="cert_kind_downloaded">Pobrany: %1$s</string>
     <string name="cert_kind_adb">Wgrany przez adb: %1$s</string>
     <string name="cert_kind_self">Samopodpisany: %1$s</string>
 
@@ -267,9 +273,27 @@
     <string name="help_readable_detail">Android ukrywa treść powiadomień, gdy udostępnia dźwięk. Uruchom też to, a Gearslip zdejmie tę blokadę tylko wtedy, gdy muzyka idzie do samochodu.</string>
     <string name="help_which_cars_body">Większość samochodów akceptuje certyfikat aasdk. Od około 2020 roku niektóre samochody dostały nowsze zabezpieczenia, które go odrzucają, i w nich Gearslip potrzebuje twojego własnego certyfikatu.</string>
 
+    <!-- Updates -->
+    <string name="update_downloaded_ask">Pobrano. Android zapyta przed instalacją.</string>
+    <string name="update_install">Zainstaluj</string>
+    <string name="update_download_now">Pobierz teraz. Android zapyta przed instalacją.</string>
     <string name="update_try_again">Spróbuj ponownie</string>
+    <string name="update_update">Aktualizuj</string>
+    <string name="update_checking">Sprawdzanie…</string>
+    <string name="update_latest">Masz najnowszą wersję</string>
     <string name="update_download">Pobierz</string>
+    <string name="update_check_now">Sprawdź teraz</string>
+    <string name="update_check_auto">Sprawdzaj automatycznie</string>
+    <string name="update_once_a_day">Raz dziennie</string>
 
+    <string name="update_unplug_first">Odłącz od samochodu, by zainstalować. Instalacja zamyka Gearslip.</string>
+    <string name="update_card_title">Wyszedł Gearslip %1$s</string>
+    <string name="update_downloading">Pobieranie… %1$d%%</string>
+    <string name="update_debug_manual">Wersje debugowe sprawdzają tylko po kliknięciu Sprawdź teraz</string>
+    <string name="update_checks_daily">Gearslip sprawdza raz dziennie</string>
+    <string name="update_version_out">Wyszła wersja %1$s</string>
+    <string name="update_version_ready">Wersja %1$s jest gotowa do instalacji</string>
+    <string name="update_dialog_status">Wersja %1$s. %2$s.</string>
 
     <!-- About and support -->
     <string name="about_bmac_sub" formatted="false">Wpłać raz lub co miesiąc, kartą</string>
@@ -790,6 +814,7 @@
     </plurals>
 
     <string name="certsetup_installed_hint">Jeśli samochód się nie łączy, może odrzucać ten certyfikat. Zaimportuj własny w Ustawieniach, w sekcji Certyfikat.</string>
+    <string name="cert_downloaded_footer">Samochód się nie łączy? Niektóre samochody od około 2020 roku odrzucają certyfikat aasdk, więc zaimportuj własny. Zmiany zadziałają przy następnym połączeniu.</string>
 
     <!-- Cluster screen -->
     <string name="car_cluster_video">Karta manewru na ekranie zegarów</string>
@@ -890,6 +915,10 @@
     <string name="status_open_settings">Otwórz ustawienia</string>
     <string name="status_stuck_cable">Samochód jeszcze nie pokazał Gearslip. Odłącz kabel, odczekaj kilka sekund i podłącz go ponownie. Jeśli to się powtarza, spróbuj innego kabla lub portu USB i udostępnij dziennik w zgłoszeniu.</string>
     <string name="status_stuck_wireless">Samochód jeszcze nie pokazał Gearslip. Wyłącz i włącz samochód albo połącz się kablem. Jeśli to się powtarza, udostępnij dziennik w zgłoszeniu.</string>
+    <string name="update_installed_text">Zainstalowano przez Wi-Fi, gdy żaden samochód nie był połączony.</string>
+    <string name="update_installed_title">Gearslip zaktualizowany do %1$s</string>
+    <string name="update_silent">Instaluj aktualizacje samodzielnie</string>
+    <string name="update_silent_sub">Tylko wydania stabilne, przez Wi-Fi, gdy żaden samochód nie jest połączony</string>
     <string name="assist_listening">Słucham…</string>
     <string name="assist_one_moment">Chwileczkę…</string>
     <string name="assist_examples">Spróbuj „navigate home” albo „play” i wykonawcę. Powiedz „help”, aby zobaczyć więcej.</string>

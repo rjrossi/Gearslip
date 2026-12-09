@@ -120,11 +120,16 @@
     <string name="cert_subject">Onderwerp</string>
     <string name="cert_issuer">Uitgever</string>
     <string name="cert_downloading">Downloaden…</string>
+    <string name="cert_download">Downloaden van aasdk</string>
+    <string name="cert_downloaded">Certificaat gedownload.</string>
     <string name="cert_download_failed">Download mislukt: %1$s</string>
+    <string name="cert_download_sub">Het certificaat dat het opensourceproject aasdk op GitHub publiceert. De meeste auto\'s accepteren het, maar sommige vanaf ongeveer 2020 weigeren het</string>
     <string name="cert_import">Eigen bestand importeren</string>
     <string name="cert_import_sub">Een .p12-bestand met de privésleutel. Gebruik je eigen bestand als je auto het aasdk-certificaat weigert</string>
     <string name="cert_remove_imported">Geïmporteerd certificaat verwijderen</string>
+    <string name="cert_remove_downloaded">Gedownload certificaat verwijderen</string>
     <string name="cert_removed_imported">Geïmporteerd certificaat verwijderd.</string>
+    <string name="cert_removed_downloaded">Gedownload certificaat verwijderd.</string>
     <string name="cert_imported">Certificaat geïmporteerd.</string>
     <string name="cert_import_failed">Importeren mislukt: verkeerd wachtwoord, of geen PKCS#12-bestand met een privésleutel.</string>
     <string name="cert_password_title">Certificaatwachtwoord</string>
@@ -136,6 +141,7 @@
     <string name="cancel">Annuleren</string>
     <string name="cert_none">Geen geladen (zelfondertekend; auto\'s weigeren het)</string>
     <string name="cert_kind_imported">Geïmporteerd: %1$s</string>
+    <string name="cert_kind_downloaded">Gedownload: %1$s</string>
     <string name="cert_kind_adb">Via adb geplaatst: %1$s</string>
     <string name="cert_kind_self">Zelfondertekend: %1$s</string>
 
@@ -267,9 +273,27 @@
     <string name="help_readable_detail">Android verbergt de tekst van meldingen terwijl het geluid deelt. Voer dit ook uit, en Gearslip heft dat alleen op terwijl de muziek naar de auto gaat.</string>
     <string name="help_which_cars_body">De meeste auto\'s accepteren het aasdk-certificaat. Vanaf ongeveer 2020 kregen sommige auto\'s nieuwere beveiligingscontroles die het weigeren, en in die auto\'s heeft Gearslip een eigen certificaat van je nodig.</string>
 
+    <!-- Updates -->
+    <string name="update_downloaded_ask">Gedownload. Android vraagt het voordat het installeert.</string>
+    <string name="update_install">Installeren</string>
+    <string name="update_download_now">Download het nu. Android vraagt het voordat het installeert.</string>
     <string name="update_try_again">Opnieuw proberen</string>
+    <string name="update_update">Bijwerken</string>
+    <string name="update_checking">Controleren…</string>
+    <string name="update_latest">Je hebt de nieuwste versie</string>
     <string name="update_download">Downloaden</string>
+    <string name="update_check_now">Nu controleren</string>
+    <string name="update_check_auto">Automatisch controleren</string>
+    <string name="update_once_a_day">Eén keer per dag</string>
 
+    <string name="update_unplug_first">Koppel los van de auto om te installeren. Installeren sluit Gearslip.</string>
+    <string name="update_card_title">Gearslip %1$s is uit</string>
+    <string name="update_downloading">Downloaden… %1$d%%</string>
+    <string name="update_debug_manual">Debugbuilds controleren alleen als je op Nu controleren tikt</string>
+    <string name="update_checks_daily">Gearslip controleert één keer per dag</string>
+    <string name="update_version_out">Versie %1$s is uit</string>
+    <string name="update_version_ready">Versie %1$s is klaar om te installeren</string>
+    <string name="update_dialog_status">Versie %1$s. %2$s.</string>
 
     <!-- About and support -->
     <string name="about_bmac_sub" formatted="false">Geef één keer of maandelijks, per kaart</string>
@@ -774,6 +798,7 @@
     </plurals>
 
     <string name="certsetup_installed_hint">Verbindt je auto niet, dan weigert hij misschien dit certificaat. Importeer je eigen certificaat in Instellingen, onder Certificaat.</string>
+    <string name="cert_downloaded_footer">Verbindt de auto niet? Sommige auto\'s vanaf ongeveer 2020 weigeren het aasdk-certificaat, dus importeer dan je eigen. Wijzigingen gelden vanaf de volgende verbinding.</string>
 
     <!-- Cluster screen -->
     <string name="car_cluster_video">Afslagkaart op het instrumentenpaneel</string>
@@ -870,6 +895,10 @@
     <string name="status_open_settings">Instellingen openen</string>
     <string name="status_stuck_cable">De auto toont Gearslip nog niet. Haal de kabel eruit, wacht een paar seconden en steek hem er weer in. Blijft het gebeuren, probeer dan een andere kabel of USB-poort en deel het logboek in een issue.</string>
     <string name="status_stuck_wireless">De auto toont Gearslip nog niet. Zet de auto uit en weer aan, of verbind met een kabel. Blijft het gebeuren, deel dan het logboek in een issue.</string>
+    <string name="update_installed_text">Via wifi geïnstalleerd terwijl er geen auto verbonden was.</string>
+    <string name="update_installed_title">Gearslip bijgewerkt naar %1$s</string>
+    <string name="update_silent">Updates zelf installeren</string>
+    <string name="update_silent_sub">Alleen definitieve versies, via wifi, als er geen auto verbonden is</string>
     <string name="assist_listening">Ik luister…</string>
     <string name="assist_one_moment">Even geduld…</string>
     <string name="assist_examples">Probeer “navigate home” of “play” en een artiest. Zeg “help” voor meer.</string>
