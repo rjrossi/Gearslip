@@ -51,7 +51,9 @@ jobs:
         uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
 
       - if: matrix.build-mode == 'manual'
-        run: ./gradlew :gearslip:assembleDebug --no-daemon
+        # The tracer only sees code the build actually compiles, so it can't take compile tasks
+        # from the Gradle build cache that the Android build workflow fills.
+        run: ./gradlew :gearslip:assembleDebug --no-daemon --no-build-cache
 
       - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:

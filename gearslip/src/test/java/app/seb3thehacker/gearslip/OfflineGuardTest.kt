@@ -31,7 +31,9 @@ class OfflineGuardTest {
     )
 
     /** Only the Wi-Fi link to the car opens sockets, and the offline flavor never starts it. */
-    private val socketAllowed = setOf("wireless/WirelessLink.kt")
+    private val pkg = "app/seb3thehacker/gearslip/"
+    private val socketAllowed = setOf("${pkg}wireless/WirelessLink.kt")
+    private val netGate = "${pkg}Net.kt"
 
     @Test fun `the main manifest has no internet or installer permission`() {
         val manifest = main("AndroidManifest.xml").readText().replace(Regex("(?s)<!--.*?-->"), "")
@@ -44,13 +46,15 @@ class OfflineGuardTest {
         val srcDir = File(module, "src")
         srcDir.listFiles { f -> f.isDirectory && f.name != "online" }!!.forEach { dir ->
             val m = File(dir, "AndroidManifest.xml")
-            if (dir.name != "main" && m.isFile) assertTrue("${m.path} must not ask for INTERNET", "permission.INTERNET" !in m.readText())
+            // A tools:node="remove" entry takes the permission away, which is what the offline flavor needs.
+            val text = if (m.isFile) m.readText().replace(Regex("""<uses-permission[^>]*tools:node="remove"[^>]*/>"""), "") else ""
+            if (dir.name != "main" && m.isFile) assertTrue("${m.path} must not ask for INTERNET", "permission.INTERNET" !in text)
         }
         assertTrue("the online flavor adds INTERNET", "permission.INTERNET" in File(srcDir, "online/AndroidManifest.xml").readText())
     }
 
     @Test fun `web addresses are only opened through Net`() {
-        val offenders = sources.filter { rel(it) != "Net.kt" }.flatMap { f ->
+        val offenders = sources.filter { rel(it) != netGate }.flatMap { f ->
             f.readLines().mapIndexedNotNull { i, line ->
                 val code = line.trim()
                 if (code.startsWith("//") || code.startsWith("*") || code.startsWith("/*")) return@mapIndexedNotNull null
@@ -61,7 +65,7 @@ class OfflineGuardTest {
     }
 
     @Test fun `plain sockets stay in the wireless link`() {
-        val offenders = sources.filter { rel(it) !in socketAllowed && rel(it) != "Net.kt" }.filter { f ->
+        val offenders = sources.filter { rel(it) !in socketAllowed && rel(it) != netGate }.filter { f ->
             f.readLines().any { l ->
                 val code = l.trim()
                 !code.startsWith("//") && !code.startsWith("*") && Regex("""\b(java\.net\.)?(Server)?Socket\(""").containsMatchIn(code) && "Bluetooth" !in code

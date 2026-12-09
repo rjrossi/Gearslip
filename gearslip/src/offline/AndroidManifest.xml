@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- The offline flavor never has network access. Libraries (the map SDK, for one) declare
+         INTERNET in their own manifests and the merger would add it back, so strip it here. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+</manifest>
