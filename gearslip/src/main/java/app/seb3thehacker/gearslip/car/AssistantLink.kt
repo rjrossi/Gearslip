@@ -16,7 +16,7 @@ import app.seb3thehacker.gearslip.R
  *
  * Two ways in, for the two kinds of caller:
  *
- *     gearslip://command?text=navigate%20to%20work           (a link, for assistants)
+ *     gearslip://command?text=navigate%20to%20work           (a link, for assistants; not from web pages)
  *     am broadcast -a app.seb3thehacker.gearslip.action.COMMAND -e text "play jazz"   (Tasker)
  *
  * Off until the driver turns on "Commands from other apps", only while a car is connected, and
@@ -30,7 +30,15 @@ object AssistantLink {
     /** Longest command taken: a spoken one is a sentence, not a page. */
     private const val MAX_LENGTH = 300
 
-    enum class Result { RAN, OFF, NO_CAR, EMPTY }
+    /** Fewest milliseconds between two commands taken: a spoken one never comes faster. */
+    internal const val MIN_GAP_MS = 2_000L
+
+    enum class Result { RAN, OFF, NO_CAR, EMPTY, TOO_FAST }
+
+    @Volatile private var lastRunAt = 0L
+
+    /** Whether a command at [now] is far enough after the last one taken at [last]. */
+    internal fun spaced(last: Long, now: Long): Boolean = last == 0L || now - last >= MIN_GAP_MS
 
     fun run(intent: Intent?): Result {
         val text = (intent?.getStringExtra(EXTRA_TEXT) ?: intent?.data?.getQueryParameter(EXTRA_TEXT))
@@ -38,6 +46,7 @@ object AssistantLink {
         val result = when {
             !CarSettings.appCommands.value -> Result.OFF
             text.isEmpty() -> Result.EMPTY
+            !claimSlot() -> Result.TOO_FAST
             !CarAssistant.runCommand(text) -> Result.NO_CAR
             else -> Result.RAN
         }
@@ -46,12 +55,22 @@ object AssistantLink {
         return result
     }
 
+    /** Takes the next command slot if enough time has passed, so an app or page can't flood the assistant. */
+    @Synchronized
+    private fun claimSlot(): Boolean {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (!spaced(lastRunAt, now)) return false
+        lastRunAt = now
+        return true
+    }
+
     fun explain(context: Context, result: Result) {
         val message = when (result) {
             Result.RAN -> return
             Result.OFF -> R.string.app_commands_off
             Result.NO_CAR -> R.string.app_commands_no_car
             Result.EMPTY -> R.string.app_commands_empty
+            Result.TOO_FAST -> R.string.app_commands_too_fast
         }
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }

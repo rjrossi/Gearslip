@@ -302,7 +302,7 @@
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
+                <!-- No BROWSABLE: a web page's link can't fire commands. Assistants open it by intent. -->
                 <data android:scheme="gearslip" android:host="command" />
             </intent-filter>
             <intent-filter>

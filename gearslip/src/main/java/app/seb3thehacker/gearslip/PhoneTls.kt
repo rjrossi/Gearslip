@@ -26,6 +26,7 @@ class PhoneTls(keyStore: KeyStore, password: CharArray) {
 
     @Volatile var handshakeComplete: Boolean = false
 
+
     /**
      * A short fingerprint of the head unit's certificate, known once TLS completes: the first
      * thing that tells one car model from another, before it has described itself.
@@ -58,7 +59,19 @@ class PhoneTls(keyStore: KeyStore, password: CharArray) {
      * becoming one MESSAGE_ENCAPSULATED_SSL message.
      */
     fun pumpHandshake(incoming: ByteArray?): List<ByteArray> {
-        if (incoming != null) netIn += incoming
+        // Once the handshake is done there is nothing left to read here, and anything the peer
+        // still sends as handshake data is dropped instead of kept: it would otherwise pile up
+        // until AuthComplete, which a hostile peer need never send.
+        if (handshakeComplete) {
+            netIn = ByteArray(0)
+            return emptyList()
+        }
+        if (incoming != null) {
+            if (incoming.size > MAX_HANDSHAKE_BYTES - netIn.size) {
+                throw SSLException("TLS handshake data over the $MAX_HANDSHAKE_BYTES byte limit")
+            }
+            netIn += incoming
+        }
         val outgoing = mutableListOf<ByteArray>()
         var source = ByteBuffer.wrap(netIn)
 
@@ -214,6 +227,9 @@ class PhoneTls(keyStore: KeyStore, password: CharArray) {
     }
 
     companion object {
+        /** A TLS 1.2 handshake flight is a few KB, even with a long client certificate chain. */
+        private const val MAX_HANDSHAKE_BYTES = 64 * 1024
+
         private val EMPTY: ByteBuffer = ByteBuffer.allocate(0)
     }
 }

@@ -266,9 +266,10 @@
     <string name="speech_server_hint">Gearslip sends each phrase as a WAV file to the address\'s /v1/audio/transcriptions, the call most speech servers answer.</string>
     <string name="ai_server_hint">Gearslip sends only what you said, to the address\'s /v1/chat/completions. Ollama answers it on port 11434.</string>
     <string name="car_app_commands">Commands from other apps</string>
-    <string name="car_app_commands_note">Lets another assistant or Tasker tell Gearslip what to do, with a gearslip://command?text= link or a broadcast. Never phone calls.</string>
+    <string name="car_app_commands_note">Lets another assistant or Tasker tell Gearslip what to do, with a gearslip://command?text= link or a broadcast. Any app on this phone can then send commands, so turn it on only if you use it. Web pages can\'t. Never phone calls.</string>
     <string name="app_commands_off">Turn on Commands from other apps in Gearslip\'s settings first.</string>
     <string name="app_commands_no_car">Gearslip isn\'t connected to a car.</string>
+    <string name="app_commands_too_fast">Gearslip took a command a moment ago. Try again in a couple of seconds.</string>
     <string name="app_commands_empty">That command was empty.</string>
     <string name="car_warn_bluetooth">Warn when Bluetooth isn\'t connected</string>
     <string name="car_warn_location">Warn when location is off</string>

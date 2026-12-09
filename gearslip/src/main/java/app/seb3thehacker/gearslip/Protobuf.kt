@@ -115,10 +115,19 @@ object Wire {
 
     class Field(val number: Int, val wireType: Int, val varint: Long, val bytes: ByteArray?)
 
+    /**
+     * Most fields one message may hold, and most numbers one repeated field may list. Each field
+     * costs an object, so without a limit a small message of tiny fields exhausts the heap. No
+     * real message comes near either; one past it is treated as malformed.
+     */
+    private const val MAX_FIELDS = 10_000
+    private const val MAX_REPEATED = 100_000
+
     fun fields(data: ByteArray): List<Field> {
         val out = mutableListOf<Field>()
         var pos = 0
         while (pos < data.size) {
+            if (out.size >= MAX_FIELDS) return emptyList()
             val tag = readVarint(data, pos) ?: return emptyList()
             pos = tag.second
             val number = (tag.first ushr 3).toInt()
@@ -161,12 +170,13 @@ object Wire {
     /** Null means a packed field contained an incomplete or overflowing varint. */
     fun repeatedLongs(fields: List<Field>, number: Int): List<Long>? = buildList {
         for (field in fields.filter { it.number == number }) {
-            if (field.wireType == 0) add(field.varint)
+            if (field.wireType == 0) { if (size >= MAX_REPEATED) return null; add(field.varint) }
             else if (field.wireType == 2) {
                 val bytes = field.bytes ?: continue
                 var position = 0
                 while (position < bytes.size) {
                     val (value, next) = readVarint(bytes, position) ?: return null
+                    if (size >= MAX_REPEATED) return null
                     add(value)
                     position = next
                 }
