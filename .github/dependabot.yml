@@ -1,5 +1,7 @@
-# Weekly pull requests for newer Gradle libraries and GitHub Actions, aimed at experimental,
-# where unreleased code lands. Security fixes come separately, as soon as an alert opens.
+# Weekly pull requests for newer Gradle libraries and GitHub Actions. Each ecosystem has two
+# entries: one aimed at experimental, where unreleased code lands, and one at main, so what
+# ships never waits on a merge of experimental. Security fixes come separately, as soon as an
+# alert opens.
 version: 2
 updates:
   - package-ecosystem: gradle
@@ -8,8 +10,19 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+  - package-ecosystem: gradle
+    directory: /
+    target-branch: main
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: /
     target-branch: experimental
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: main
     schedule:
       interval: weekly
