@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * while the driver talks, and an optional final one that reads the whole phrase again once they
  * stop, for a more accurate result. None ships in the APK: each is fetched once (online flavor) or copied from the
  * phone's own storage (any flavor, see [sideload]) and kept in the app's own storage. sherpa-onnx's author publishes them twice: as .tar.bz2 archives on GitHub and
- * as plain files on Hugging Face. Gearslip takes the plain files: unpacking bzip2 on the phone
+ * as plain files on Hugging Face. Every file is checked against a SHA-256 in [ModelPins], on download and on import, and downloads are pinned to a fixed Hugging Face revision. Gearslip takes the plain files: unpacking bzip2 on the phone
  * pinned a core and held a download to 150 KB/s on Wi-Fi that does 19 MB/s.
  */
 object SpeechModels {
@@ -72,7 +72,7 @@ object SpeechModels {
         ),
         ;
 
-        fun fileUrl(name: String) = "https://huggingface.co/${filesAt ?: "csukuangfj/$archive/resolve/main"}/$name"
+        fun fileUrl(name: String) = "https://huggingface.co/${filesAt ?: "csukuangfj/$archive/resolve/${ModelPinTable.REVISIONS.getValue(id)}"}/$name"
         val files get() = listOf(encoder, decoder, joiner, "tokens.txt").filter { it.isNotEmpty() }
     }
 
@@ -143,7 +143,13 @@ object SpeechModels {
                 val partial = File(target.parentFile, "${model.id}.partial").apply { deleteRecursively(); mkdirs() }
                 try {
                     state.value = State.Downloading(0)
-                    model.files.forEach { File(source, it).copyTo(File(partial, it), overwrite = true) }
+                    // Copy, then check the copy, so a file can't change between the check and the use.
+                    model.files.forEach { name ->
+                        val pin = ModelPins.pin(model, name)
+                        check(pin != null && File(source, name).length() == pin.bytes) { "$name is not the expected model file" }
+                        File(source, name).copyTo(File(partial, name), overwrite = true)
+                        ModelPins.verify(model, name, File(partial, name))
+                    }
                     target.deleteRecursively()
                     check(partial.renameTo(target)) { "couldn't store the model" }
                     GearslipLog.i("speech: ${model.label} loaded from local storage")
@@ -266,13 +272,27 @@ object SpeechModels {
                     updateProgress(app)
                 }
                 for (name in model.files) {
+                    val pin = ModelPins.pin(model, name) ?: throw IllegalStateException("$name has no pinned hash, so it is refused")
                     val conn = open(model.fileUrl(name))
                     val length = conn.contentLengthLong
+                    check(length <= 0 || length == pin.bytes) { "$name is not the expected model file (wrong size)" }
                     val file = File(partial, name)
                     CountingStream(conn.inputStream, ::progress).use { input ->
-                        file.outputStream().use { input.copyTo(it, 256 * 1024) }
+                        file.outputStream().use { out ->
+                            // Stop at the pinned size, so a wrong file can't fill the phone's storage.
+                            val buffer = ByteArray(256 * 1024)
+                            var total = 0L
+                            while (true) {
+                                val n = input.read(buffer)
+                                if (n < 0) break
+                                total += n
+                                check(total <= pin.bytes) { "$name is bigger than the expected model file" }
+                                out.write(buffer, 0, n)
+                            }
+                        }
                     }
                     check(length <= 0 || file.length() == length) { "$name arrived cut short" }
+                    ModelPins.verify(model, name, file)
                     done += file.length()
                 }
                 check(model.files.all { File(partial, it).isFile }) { "some files were missing" }

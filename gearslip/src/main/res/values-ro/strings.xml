@@ -112,16 +112,11 @@
     <string name="cert_subject">Subiect</string>
     <string name="cert_issuer">Emitent</string>
     <string name="cert_downloading">Se descarcă…</string>
-    <string name="cert_download">Descărcare de pe aasdk</string>
-    <string name="cert_downloaded">Certificatul a fost descărcat.</string>
     <string name="cert_download_failed">Descărcarea a eșuat: %1$s</string>
-    <string name="cert_download_sub">Certificatul publicat de proiectul open-source aasdk pe GitHub. Majoritatea autoturismelor îl acceptă, dar unele modele fabricate începând cu anul 2020 îl resping</string>
     <string name="cert_import">Importă propriul meu fișier</string>
     <string name="cert_import_sub">Un fișier .p12 împreună cu cheia sa privată. Folosește-l pe al tău atunci când mașina ta respinge certificatul aasdk</string>
     <string name="cert_remove_imported">Elimină certificatul importat</string>
-    <string name="cert_remove_downloaded">Șterge certificatul descărcat</string>
     <string name="cert_removed_imported">Am eliminat certificatul importat.</string>
-    <string name="cert_removed_downloaded">Am șters certificatul descărcat.</string>
     <string name="cert_imported">Certificatul a fost importat.</string>
     <string name="cert_import_failed">Nu s-a putut importa: parolă incorectă sau fișierul nu este de tip PKCS#12 cu cheie privată.</string>
     <string name="cert_password_title">Parola certificatului</string>
@@ -131,7 +126,6 @@
     <string name="cancel">Renunță</string>
     <string name="cert_none">Nu este încărcat nimic (semnat automat; mașinile îl resping)</string>
     <string name="cert_kind_imported">Importat: %1$s</string>
-    <string name="cert_kind_downloaded">Descărcat: %1$s</string>
     <string name="cert_kind_adb">Transmis prin adb: %1$s</string>
     <string name="cert_kind_self">Semnat automat: %1$s</string>
     <string name="car_group_screen">Ecran</string>
@@ -254,25 +248,8 @@
     <string name="help_readable">Păstrează notificările lizibile.</string>
     <string name="help_readable_detail">Android ascunde conținutul notificărilor în timp ce redă sunet. Dacă rulezi și această aplicație, Gearslip va afișa conținutul notificărilor doar cât timp muzica este transmisă către mașină.</string>
     <string name="help_which_cars_body">Majoritatea mașinilor acceptă certificatul aasdk. Începând cu anul 2020, unele mașini au introdus verificări de securitate mai noi care îl resping, iar în cazul acestor mașini, Gearslip are nevoie de un certificat propriu.</string>
-    <string name="update_downloaded_ask">S-a descărcat. Android te întreabă înainte de instalare.</string>
-    <string name="update_install">Instalează</string>
-    <string name="update_download_now">Descarcă-l acum. Android te întreabă înainte de instalare.</string>
     <string name="update_try_again">Reîncearcă</string>
-    <string name="update_update">Actualizează</string>
-    <string name="update_checking">Se verifică…</string>
-    <string name="update_latest">Ai cea mai recentă versiune</string>
     <string name="update_download">Desarcă</string>
-    <string name="update_check_now">Verifică acum</string>
-    <string name="update_check_auto">Verificare automată</string>
-    <string name="update_once_a_day">O dată pe zi</string>
-    <string name="update_unplug_first">Deconectează cablul de la mașină pentru a efectua instalarea. Instalarea va închide aplicația Gearslip.</string>
-    <string name="update_card_title">Gearslip %1$s a fost lansat</string>
-    <string name="update_downloading">Se descarcă… %1$d%%</string>
-    <string name="update_debug_manual">Versiunile de depanare se verifică numai atunci când apeși pe „Verifică acum”</string>
-    <string name="update_checks_daily">Gearslip efectuează verificări o dată pe zi</string>
-    <string name="update_version_out">A fost lansată versiunea %1$s</string>
-    <string name="update_version_ready">Versiunea %1$s este gata de instalare</string>
-    <string name="update_dialog_status">Versiunea %1$s. %2$s.</string>
     <string name="about_bmac_sub" formatted="false">Donează o singură dată sau lunar, cu cardul</string>
     <string name="about_give_once">Donează o singură dată</string>
     <string name="about_any_amount">Orice sumă, cu cardul</string>
@@ -638,10 +615,6 @@
     <string name="status_open_settings">Deschide setările</string>
     <string name="status_stuck_cable">Mașina nu a afișat încă Gearslip. Deconectează cablul, așteaptă câteva secunde, apoi reconectează-l. Dacă problema persistă, încearcă un alt cablu sau un alt port USB și trimite jurnalul de erori într-un tichet de asistență.</string>
     <string name="status_stuck_wireless">Mașina nu a afișat încă Gearslip. Oprește și pornește din nou mașina sau conectează-te cu ajutorul unui cablu. Dacă problema persistă, trimite jurnalul de erori printr-un tichet de asistență.</string>
-    <string name="update_installed_text">S-a instalat prin Wi-Fi în timp ce nicio mașină nu era conectată.</string>
-    <string name="update_installed_title">Gearslip a fost actualizat la %1$s</string>
-    <string name="update_silent">Instalează actualizările în mod automat</string>
-    <string name="update_silent_sub">Numai versiuni finalizate, prin Wi-Fi, atunci când nu este conectată nicio mașină</string>
     <string name="wireless_auto_off">Nu se conectează automat</string>
     <string name="wireless_auto_turn_on">Permite conectarea automată</string>
     <plurals name="msg_earlier">
@@ -769,7 +742,6 @@
         <item quantity="other">%1$d de metri</item>
     </plurals>
     <string name="certsetup_installed_hint">Dacă mașina ta nu se conectează, este posibil ca aceasta să respingă acest certificat. Importă-ți propriul certificat din secțiunea „General”, apoi „Certificat”.</string>
-    <string name="cert_downloaded_footer">Mașina nu se conectează? Unele mașini fabricate începând cu anul 2020 resping certificatul aasdk, așa că importă-ți propriul certificat. Modificările vor intra în vigoare la următoarea conectare.</string>
     <string name="car_cluster_video">Afișează cardul pe ecranul tabloului de bord</string>
     <string name="car_cluster_video_note">Pentru un autoturism dotat cu un al doilea ecran în tabloul de bord: Gearslip afișează acolo următoarea cotitură. Se aplică la următoarea conexiune.</string>
     <string name="status_idle">Nu este conectat</string>
@@ -1020,12 +992,6 @@
     <string name="logs_none">Nu există încă jurnale anterioare. De fiecare dată când se pornește Gearslip, se creează unul nou.</string>
     <string name="github">GitHub</string>
     <string name="guide_navigate">Navighează</string>
-    <string name="update_mode_off">Verifică doar la solicitare</string>
-    <string name="update_mode_off_sub">Folosește opțiunea „Verifică acum” de mai jos.</string>
-    <string name="update_mode_ask">Spune-mi mai întâi</string>
-    <string name="update_mode_ask_sub">O notificare indică faptul că o nouă versiune este disponibilă.</string>
-    <string name="update_mode_auto">Instalare automată</string>
-    <string name="update_mode_auto_sub">La trei zile după lansare, prin Wi-Fi, fără nicio mașină conectată.</string>
     <string name="perm_section">Permisiunile aplicației</string>
     <string name="perm_footer">Fiecare permisiune este opțională. Fiecare dintre ele activează doar funcția pe care o specifică.</string>
     <string name="perm_allowed">Permis</string>

@@ -21,11 +21,21 @@ class OwnServerTest {
         )
     }
 
-    @Test fun `only the local network may use plain http`() {
-        listOf("localhost", "pc", "nas.local", "127.0.0.1", "10.1.2.3", "172.20.0.5", "192.168.1.20", "169.254.1.1", "::1", "fd12::1")
+    @Test fun `only literal private addresses and localhost may use plain http`() {
+        listOf("localhost", "127.0.0.1", "10.1.2.3", "172.20.0.5", "192.168.1.20", "169.254.1.1", "::1", "fd12::1")
             .forEach { assertEquals(it, true, OwnServer.isLocalHost(it)) }
-        listOf("ai.example.org", "8.8.8.8", "172.32.0.1", "192.169.0.1", "2001:db8::1", "")
-            .forEach { assertEquals(it, false, OwnServer.isLocalHost(it)) }
+        listOf(
+            "ai.example.org", "8.8.8.8", "172.32.0.1", "192.169.0.1", "2001:db8::1", "",
+            // Names a network could steer elsewhere, and addresses a resolver may read differently.
+            "pc", "intranet", "nas.local", "printer.localhost", "fd.example.com", "010.1.1.1", "192.168.01.1", "10.0.0.256",
+        ).forEach { assertEquals(it, false, OwnServer.isLocalHost(it)) }
+    }
+
+    @Test fun `a bare local name gets https`() {
+        assertEquals(
+            "https://pc:8080/v1/audio/transcriptions",
+            OwnServer.endpoint("pc:8080", "/v1/audio/transcriptions", speech).toString(),
+        )
     }
 
     @Test fun `an address ending in v1 doesn't get a second one`() {

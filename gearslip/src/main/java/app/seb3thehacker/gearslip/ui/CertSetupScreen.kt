@@ -50,10 +50,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Shown when Gearslip has no certificate loaded. Download is the one clear path; importing your
- * own file is offered as a smaller, secondary option underneath it.
+ * Shown when Gearslip has no certificate loaded. Picking the two aasdk files is the main path
+ * (they are checked against pinned hashes); importing your own PKCS#12 file is the smaller option
+ * underneath it.
  *
- * The app ships no certificates. Skipping generates a self-signed one, which a real head unit
+ * The app ships and downloads no certificates. Skipping generates a self-signed one, which a real head unit
  * rejects.
  */
 @Composable
@@ -61,15 +62,28 @@ fun CertSetupScreen(onDone: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var downloadState by remember { mutableStateOf<DownloadState>(DownloadState.Idle) }
+    var aasdkState by remember { mutableStateOf<AasdkState>(AasdkState.Idle) }
     var pendingUri by remember { mutableStateOf<Uri?>(null) }
     var manualProgress by remember { mutableStateOf(false) }
+
+    val aasdkLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) {
+            aasdkState = AasdkState.Loading
+            scope.launch {
+                val result = withContext(Dispatchers.IO) { runCatching { CertProvider.importAasdk(context, uris) } }
+                aasdkState = result.fold(
+                    onSuccess = { AasdkState.Success(it.certificate.subjectX500Principal.name) },
+                    onFailure = { AasdkState.Error(it.message ?: "Unknown error") },
+                )
+            }
+        }
+    }
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) pendingUri = uri
     }
 
-    val installed = manualProgress || downloadState is DownloadState.Success
+    val installed = manualProgress || aasdkState is AasdkState.Success
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         Column(
@@ -125,24 +139,38 @@ fun CertSetupScreen(onDone: () -> Unit) {
                 return@Column
             }
 
-            when (downloadState) {
-                is DownloadState.Idle -> {
-                    Button(
-                        onClick = {
-                            downloadState = DownloadState.Loading
-                            scope.launch {
-                                val result = withContext(Dispatchers.IO) {
-                                    runCatching { CertProvider.downloadAndImport(context) }
-                                }
-                                downloadState = result.fold(
-                                    onSuccess = { DownloadState.Success(it.certificate.subjectX500Principal.name) },
-                                    onFailure = { DownloadState.Error(it.message ?: "Unknown error") },
+            when (val state = aasdkState) {
+                is AasdkState.Idle, is AasdkState.Error -> {
+                    if (state is AasdkState.Error) {
+                        Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.medium) {
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    stringResource(R.string.certsetup_failed),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                )
+                                Text(
+                                    state.message,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
                                 )
                             }
-                        },
+                        }
+                        Spacer(Modifier.height(16.dp))
+                    }
+                    Text(
+                        stringResource(R.string.certsetup_aasdk_steps),
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    Button(
+                        onClick = { aasdkLauncher.launch(arrayOf("*/*")) },
                         modifier = Modifier.fillMaxWidth().height(56.dp),
                     ) {
-                        Text(stringResource(R.string.cert_download))
+                        Text(stringResource(R.string.cert_aasdk_files))
                     }
                     Text(
                         stringResource(R.string.certsetup_aasdk_sub),
@@ -153,37 +181,16 @@ fun CertSetupScreen(onDone: () -> Unit) {
                     )
                 }
 
-                is DownloadState.Loading -> {
+                is AasdkState.Loading -> {
                     Box(Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) {
                         DownloadingRow {
                             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                            Text(stringResource(R.string.cert_downloading), style = MaterialTheme.typography.bodyLarge)
+                            Text(stringResource(R.string.cert_checking), style = MaterialTheme.typography.bodyLarge)
                         }
                     }
                 }
 
-                is DownloadState.Success -> Unit // handled above via `installed`
-
-                is DownloadState.Error -> {
-                    Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.medium) {
-                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(
-                                stringResource(R.string.certsetup_failed),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                            )
-                            Text(
-                                (downloadState as DownloadState.Error).message,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                            )
-                            Button(onClick = { downloadState = DownloadState.Idle }, modifier = Modifier.fillMaxWidth()) {
-                                Text(stringResource(R.string.certsetup_retry))
-                            }
-                        }
-                    }
-                }
+                is AasdkState.Success -> Unit // handled above via `installed`
             }
 
             Spacer(Modifier.height(16.dp))
@@ -245,11 +252,11 @@ private fun DownloadingRow(content: @Composable RowScope.() -> Unit) {
     )
 }
 
-private sealed class DownloadState {
-    data object Idle : DownloadState()
-    data object Loading : DownloadState()
-    data class Success(val subjectName: String) : DownloadState()
-    data class Error(val message: String) : DownloadState()
+private sealed class AasdkState {
+    data object Idle : AasdkState()
+    data object Loading : AasdkState()
+    data class Success(val subjectName: String) : AasdkState()
+    data class Error(val message: String) : AasdkState()
 }
 
 @Composable

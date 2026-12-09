@@ -120,16 +120,11 @@
     <string name="cert_subject">サブジェクト</string>
     <string name="cert_issuer">発行者</string>
     <string name="cert_downloading">ダウンロード中…</string>
-    <string name="cert_download">aasdk からダウンロード</string>
-    <string name="cert_downloaded">証明書をダウンロードしました。</string>
     <string name="cert_download_failed">ダウンロードに失敗しました：%1$s</string>
-    <string name="cert_download_sub">オープンソースの aasdk プロジェクトが GitHub で公開している証明書です。ほとんどの車で使えますが、2020 年ごろ以降の一部の車では拒否されます</string>
     <string name="cert_import">自分のファイルをインポート</string>
     <string name="cert_import_sub">秘密鍵を含む .p12 ファイルです。車が aasdk の証明書を拒否する場合に使います</string>
     <string name="cert_remove_imported">インポートした証明書を削除</string>
-    <string name="cert_remove_downloaded">ダウンロードした証明書を削除</string>
     <string name="cert_removed_imported">インポートした証明書を削除しました。</string>
-    <string name="cert_removed_downloaded">ダウンロードした証明書を削除しました。</string>
     <string name="cert_imported">証明書をインポートしました。</string>
     <string name="cert_import_failed">インポートできません：パスワードが違うか、秘密鍵を含む PKCS#12 ファイルではありません。</string>
     <string name="cert_password_title">証明書のパスワード</string>
@@ -141,7 +136,6 @@
     <string name="cancel">キャンセル</string>
     <string name="cert_none">未読み込み（自己署名。車に拒否されます）</string>
     <string name="cert_kind_imported">インポート済み：%1$s</string>
-    <string name="cert_kind_downloaded">ダウンロード済み：%1$s</string>
     <string name="cert_kind_adb">adb で配置：%1$s</string>
     <string name="cert_kind_self">自己署名：%1$s</string>
 
@@ -273,27 +267,9 @@
     <string name="help_readable_detail">音声を共有している間、Android は通知の内容を隠します。これも実行すると、音楽を車に送っている間だけ Gearslip がその制限を外します。</string>
     <string name="help_which_cars_body">ほとんどの車は aasdk の証明書を受け入れます。2020 年ごろから、一部の車にはこれを拒否する新しいセキュリティチェックが加わり、そうした車では自分の証明書が必要です。</string>
 
-    <!-- Updates -->
-    <string name="update_downloaded_ask">ダウンロードしました。インストール前に Android が確認します。</string>
-    <string name="update_install">インストール</string>
-    <string name="update_download_now">今すぐダウンロードしてください。インストール前に Android が確認します。</string>
     <string name="update_try_again">再試行</string>
-    <string name="update_update">アップデート</string>
-    <string name="update_checking">確認中…</string>
-    <string name="update_latest">最新バージョンです</string>
     <string name="update_download">ダウンロード</string>
-    <string name="update_check_now">今すぐ確認</string>
-    <string name="update_check_auto">自動で確認</string>
-    <string name="update_once_a_day">1 日 1 回</string>
 
-    <string name="update_unplug_first">インストールするには車から外してください。インストールすると Gearslip が閉じます。</string>
-    <string name="update_card_title">Gearslip %1$s が公開されました</string>
-    <string name="update_downloading">ダウンロード中… %1$d%%</string>
-    <string name="update_debug_manual">デバッグビルドは［今すぐ確認］をタップしたときだけ確認します</string>
-    <string name="update_checks_daily">Gearslip は 1 日 1 回確認します</string>
-    <string name="update_version_out">バージョン %1$s が公開されました</string>
-    <string name="update_version_ready">バージョン %1$s をインストールできます</string>
-    <string name="update_dialog_status">バージョン %1$s。%2$s。</string>
 
     <!-- About and support -->
     <string name="about_bmac_sub" formatted="false">カードで 1 回または毎月</string>
@@ -790,7 +766,6 @@
     </plurals>
 
     <string name="certsetup_installed_hint">車が接続しない場合は、この証明書が拒否されているのかもしれません。設定の［証明書］から自分の証明書をインポートしてください。</string>
-    <string name="cert_downloaded_footer">車が接続しませんか？ 2020 年ごろ以降の一部の車は aasdk の証明書を拒否するため、自分の証明書をインポートしてください。変更は次回の接続から有効になります。</string>
 
     <!-- Cluster screen -->
     <string name="car_cluster_video">メーター画面に曲がり角カード</string>
@@ -885,10 +860,6 @@
     <string name="status_open_settings">設定を開く</string>
     <string name="status_stuck_cable">車にまだ Gearslip が表示されていません。ケーブルを抜いて数秒待ち、挿し直してください。何度も起きる場合は、別のケーブルや USB ポートを試し、issue でログを共有してください。</string>
     <string name="status_stuck_wireless">車にまだ Gearslip が表示されていません。車の電源を入れ直すか、ケーブルで接続してください。何度も起きる場合は、issue でログを共有してください。</string>
-    <string name="update_installed_text">車が接続されていないときに Wi-Fi でインストールしました。</string>
-    <string name="update_installed_title">Gearslip を %1$s に更新しました</string>
-    <string name="update_silent">アップデートを自動でインストール</string>
-    <string name="update_silent_sub">正式版のみ、Wi-Fi 接続時、車が接続されていないときに</string>
     <string name="assist_listening">聞いています…</string>
     <string name="assist_one_moment">少々お待ちください…</string>
     <string name="assist_examples">「navigate home」や「play」＋アーティスト名を試してください。「help」で一覧を表示します。</string>

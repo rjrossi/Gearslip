@@ -388,17 +388,32 @@ internal fun CertificateSection() {
 
     var pendingUri by remember { mutableStateOf<Uri?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
-    var downloading by remember { mutableStateOf(false) }
+    var importing by remember { mutableStateOf(false) }
     var detailsOpen by remember { mutableStateOf(false) }
     var linkDialog by remember { mutableStateOf<LinkRequest?>(null) }
     val savedLink = remember(refresh) { app.seb3thehacker.gearslip.CertFromLink.savedLink(context) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) pendingUri = uri
     }
+    val aasdkPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) {
+            importing = true
+            scope.launch {
+                val result = withContext(Dispatchers.IO) { runCatching { CertProvider.importAasdk(context, uris) } }
+                importing = false
+                result.onSuccess {
+                    notice = context.getString(R.string.cert_aasdk_done)
+                    refresh++
+                }.onFailure {
+                    notice = context.getString(R.string.cert_aasdk_failed, it.message.toString())
+                }
+            }
+        }
+    }
 
     // With the aasdk certificate loaded, the footer says what to do when a car rejects it.
     val certFooter = stringResource(
-        if (summary?.kind == CertProvider.Kind.DOWNLOADED) R.string.cert_downloaded_footer else R.string.cert_next_connection,
+        if (summary?.kind == CertProvider.Kind.AASDK) R.string.cert_aasdk_footer else R.string.cert_next_connection,
     )
     SettingsSection(stringResource(R.string.settings_certificate), footer = notice ?: certFooter) {
         val s = summary
@@ -431,22 +446,10 @@ internal fun CertificateSection() {
         }
         SettingsDivider()
         SettingsRow(
-            stringResource(if (downloading) R.string.cert_downloading else R.string.cert_download),
-            Modifier.clickable(enabled = !downloading) {
-                downloading = true
-                scope.launch {
-                    val result = withContext(Dispatchers.IO) { runCatching { CertProvider.downloadAndImport(context) } }
-                    downloading = false
-                    result.onSuccess {
-                        notice = context.getString(R.string.cert_downloaded)
-                        refresh++
-                    }.onFailure {
-                        notice = context.getString(R.string.cert_download_failed, it.message.toString())
-                    }
-                }
-            },
-            subtitle = stringResource(R.string.cert_download_sub),
-            icon = Icons.Filled.Refresh,
+            stringResource(if (importing) R.string.cert_checking else R.string.cert_aasdk_files),
+            Modifier.clickable(enabled = !importing) { aasdkPicker.launch(arrayOf("*/*")) },
+            subtitle = stringResource(R.string.cert_aasdk_files_sub),
+            icon = Icons.Filled.Add,
         )
         SettingsDivider()
         SettingsRow(
@@ -473,7 +476,7 @@ internal fun CertificateSection() {
         )
         val removable = when (s?.kind) {
             CertProvider.Kind.IMPORTED -> stringResource(R.string.cert_remove_imported)
-            CertProvider.Kind.DOWNLOADED -> stringResource(R.string.cert_remove_downloaded)
+            CertProvider.Kind.AASDK -> stringResource(R.string.cert_remove_aasdk)
             else -> null
         }
         if (removable != null) {
@@ -481,8 +484,8 @@ internal fun CertificateSection() {
             SettingsRow(
                 removable,
                 Modifier.clickable {
-                    if (s?.kind == CertProvider.Kind.IMPORTED) CertProvider.removeImported(context) else CertProvider.removeDownloaded(context)
-                    notice = context.getString(if (s?.kind == CertProvider.Kind.IMPORTED) R.string.cert_removed_imported else R.string.cert_removed_downloaded)
+                    if (s?.kind == CertProvider.Kind.IMPORTED) CertProvider.removeImported(context) else CertProvider.removeAasdk(context)
+                    notice = context.getString(if (s?.kind == CertProvider.Kind.IMPORTED) R.string.cert_removed_imported else R.string.cert_removed_aasdk)
                     refresh++
                 },
                 icon = Icons.Filled.Delete,

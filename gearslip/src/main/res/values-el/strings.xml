@@ -120,16 +120,11 @@
     <string name="cert_subject">Θέμα</string>
     <string name="cert_issuer">Εκδότης</string>
     <string name="cert_downloading">Λήψη…</string>
-    <string name="cert_download">Λήψη από aasdk</string>
-    <string name="cert_downloaded">Το πιστοποιητικό λήφθηκε.</string>
     <string name="cert_download_failed">Η λήψη απέτυχε: %1$s</string>
-    <string name="cert_download_sub">Το πιστοποιητικό που δημοσιεύει το ανοιχτό έργο aasdk στο GitHub. Τα περισσότερα αυτοκίνητα το δέχονται, αλλά κάποια μοντέλα γύρω στο 2020 το απορρίπτουν.</string>
     <string name="cert_import">Εισαγωγή δικού μου αρχείου</string>
     <string name="cert_import_sub">Αρχείο .p12 με το ιδιωτικό του κλειδί. Χρησιμοποιήστε το δικό σας όταν η αυτοκίνησή σας απορρίπτει το πιστοποιητικό aasdk.</string>
     <string name="cert_remove_imported">Κατάργηση εισαγμένου πιστοποιητικού</string>
-    <string name="cert_remove_downloaded">Κατάργηση ληφθέντος πιστοποιητικού</string>
     <string name="cert_removed_imported">Το εισαγμένο πιστοποιητικό καταργήθηκε.</string>
-    <string name="cert_removed_downloaded">Το ληφθέν πιστοποιητικό καταργήθηκε.</string>
     <string name="cert_imported">Το πιστοποιητικό εισήχθη.</string>
     <string name="cert_import_failed">Αδυναμία εισαγωγής: λάθος κωδικός, ή δεν είναι αρχείο PKCS#12 με ιδιωτικό κλειδί.</string>
     <string name="cert_password_title">Κωδικός πιστοποιητικού</string>
@@ -141,7 +136,6 @@
     <string name="cancel">Άκυρο</string>
     <string name="cert_none">Κανένα φορτωμένο (self-signed· τα αυτοκίνητα το απορρίπτουν)</string>
     <string name="cert_kind_imported">Εισαγμένο: %1$s</string>
-    <string name="cert_kind_downloaded">Ληφθέν: %1$s</string>
     <string name="cert_kind_adb">Αποθηκευμένο μέσω adb: %1$s</string>
     <string name="cert_kind_self">Self-signed: %1$s</string>
 
@@ -286,28 +280,10 @@
     <string name="help_readable_detail">Το Android κρύπτει τι λένε οι ειδοποιήσεις ενώ μοιράζεται ήχο. Εκτελέστε το και αυτό και το Gearslip αφαιρεί αυτό μόνο όταν η μουσική πηγαίνει στο αυτοκίνητο.</string>
     <string name="help_which_cars_body">Οι περισσότερες αυτοκίνες αποδέχονται το πιστοποιητικό aasdk. Από περίπου το 2020, κάποιες αυτοκίνες πρόσθεσαν νεότερους ελέγχους ασφαλείας που το απορρίπτουν και σε αυτές το Gearslip χρειάζεται δικό σας πιστοποιητικό.</string>
 
-    <!-- Updates -->
-    <string name="update_downloaded_ask">Κατεβήκε. Το Android ρωτάει πριν την εγκατάσταση.</string>
-    <string name="update_install">Εγκατάσταση</string>
-    <string name="update_download_now">Κατεβάστε το τώρα. Το Android ρωτάει πριν την εγκατάσταση.</string>
     <string name="update_try_again">Δοκιμάστε ξανά</string>
-    <string name="update_update">Ενημέρωση</string>
-    <string name="update_checking">Έλεγχος…</string>
-    <string name="update_latest">Έχετε την τελευταία έκδοση</string>
     <string name="update_download">Κατέβασμα</string>
-    <string name="update_check_now">Έλεγχος τώρα</string>
-    <string name="update_check_auto">Αυτόματος έλεγχος</string>
-    <string name="update_once_a_day">Μία φορά την ημέρα</string>
 
     <!--  -->
-    <string name="update_unplug_first">Αποσυνδέστε από το αυτοκίνητο για εγκατάσταση. Η εγκατάσταση κλείνει το Gearslip.</string>
-    <string name="update_card_title">Gearslip %1$s είναι διαθέσιμο</string>
-    <string name="update_downloading">Κατέβασμα… %1$d%%</string>
-    <string name="update_debug_manual">Οι debug εκδόσεις ελέγχουν μόνο όταν πατάτε Έλεγχος τώρα</string>
-    <string name="update_checks_daily">Το Gearslip ελέγχει μία φορά την ημέρα</string>
-    <string name="update_version_out">Η έκδοση %1$s είναι διαθέσιμη</string>
-    <string name="update_version_ready">Η έκδοση %1$s είναι έτοιμη για εγκατάσταση</string>
-    <string name="update_dialog_status">Έκδοση %1$s. %2$s.</string>
 
     <!-- About and support -->
     <string name="about_bmac_sub" formatted="false">Κάντε δωρεά μία φορά ή μηνιαία, με κάρτα</string>
@@ -852,7 +828,6 @@
     <string name="certsetup_installed_hint">Αν το αυτοκίνητό σας δεν συνδέεται, ίσως απορρίψει αυτό το πιστοποιητικό. Εισάγετε δικό σας στις Ρυθμίσεις, dưới το Πιστοποιητικό.</string>
 
     <!--  -->
-    <string name="cert_downloaded_footer">Δεν συνδέεται το αυτοκίνητο; Ορισμένα αυτοκίνητα από το 2020 και μετά απορρίπτουν το πιστοποιητικό aasdk, οπότε εισάγετε δικό σας. Οι αλλαγές ισχύουν στην επόμενη σύνδεση.</string>
 
     <!-- Cluster screen -->
     <string name="car_cluster_video">Εμφάνιση της κάρτας στην οθόνη του πίνακα</string>
