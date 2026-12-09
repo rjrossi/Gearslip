@@ -1,0 +1,28 @@
+name: tmp-model-hashes
+on:
+  push:
+    branches: [claude/project-thread-4qicfi]
+    paths: [.github/workflows/tmp-model-hashes.yml]
+permissions:
+  contents: read
+jobs:
+  hashes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hash the speech model files
+        run: |
+          set -eu
+          get() {
+            repo=$1; rev=$2; shift 2
+            if [ "$rev" = main ]; then rev=$(curl -fsS "https://huggingface.co/api/models/$repo" | python3 -c 'import sys,json;print(json.load(sys.stdin)["sha"])'); fi
+            echo "REPO $repo REV $rev"
+            for f in "$@"; do
+              curl -fsSL -o /tmp/f "https://huggingface.co/$repo/resolve/$rev/$f"
+              echo "FILE $f $(stat -c %s /tmp/f) $(sha256sum /tmp/f | cut -d' ' -f1)"
+            done
+            rm -f /tmp/f
+          }
+          get csukuangfj/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06 main encoder.onnx decoder.onnx joiner.onnx tokens.txt
+          get punitd/sherpa-onnx-nemo-parakeet_tdt_transducer_110m-en-36000-int8 66a4fa70643dc7ce25c9b38b2f87e1b35ddad33d encoder.int8.onnx decoder.int8.onnx joiner.int8.onnx tokens.txt
+          get csukuangfj/sherpa-onnx-nemo-canary-180m-flash-en-es-de-fr-int8 main encoder.int8.onnx decoder.int8.onnx tokens.txt
+          get csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8 main encoder.int8.onnx decoder.int8.onnx joiner.int8.onnx tokens.txt
