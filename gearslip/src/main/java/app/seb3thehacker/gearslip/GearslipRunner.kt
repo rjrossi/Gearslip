@@ -501,8 +501,12 @@ class GearslipRunner(
     /** The car has started TLS, so a VersionRequest now would be out of turn. */
     @Volatile private var tlsBytesSeen = false
 
+    /** When the car's first handshake message came, for the limit on how long it may take. */
+    @Volatile private var tlsStartedAt = 0L
+
     private fun onHandshake(body: ByteArray) {
         if (state != State.TLS_HANDSHAKE && state != State.WAIT_AUTH) return
+        if (!tlsBytesSeen) tlsStartedAt = System.currentTimeMillis()
         tlsBytesSeen = true
         log.i("<- EncapsulatedSSL (${body.size} bytes)")
         val replies = try {
@@ -1952,6 +1956,22 @@ class GearslipRunner(
                     val idle = System.currentTimeMillis() - lastProgress
                     if (idle > 10_000) log.w("stalled in state $state for ${idle / 1000}s")
                 }
+                // A car that starts TLS has seconds, not forever, to finish it and say AuthComplete.
+                if (tlsBytesSeen && (state == State.TLS_HANDSHAKE || state == State.WAIT_AUTH) &&
+                    System.currentTimeMillis() - tlsStartedAt > HANDSHAKE_LIMIT_MS
+                ) {
+                    log.w("the secure handshake took over ${HANDSHAKE_LIMIT_MS / 1000}s in state $state - giving up")
+                    SessionReport.fail(SessionReport.Category.TLS, "handshake timed out", state.name, "timeout")
+                    SessionStatus.failed(
+                        "Secure connection timed out",
+                        "The car started the secure handshake but didn't finish it in time.",
+                    )
+                    state = State.DONE
+                    authenticationFailed = true
+                    running = false
+                    SessionReport.print()
+                    break
+                }
                 if (state == State.WAIT_SDR && discoverySentAt > 0 &&
                     System.currentTimeMillis() - discoverySentAt > DISCOVERY_STALL_MS
                 ) {
@@ -2084,6 +2104,7 @@ class GearslipRunner(
 
         /** A car answers service discovery within a second; this long silent means it never will. */
         const val DISCOVERY_STALL_MS = 10_000L
+        const val HANDSHAKE_LIMIT_MS = 20_000L
         const val DISCOVERY_FRAMES_NOTED = 40
 
         /** A goodbye this soon after a restarted stream is the car refusing it (issue #115). */

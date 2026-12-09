@@ -111,6 +111,16 @@ object WirelessAuto {
             .onFailure { log.w("auto-connect: couldn't watch for the car (${it.message})") }
     }
 
+    /**
+     * Whether [address] is a car the driver approved in Android's companion dialog. The only cars
+     * [carAppeared] is ever called for, so a start request naming any other address is not ours.
+     */
+    fun isKnownCar(context: Context, address: String): Boolean {
+        if (!android.bluetooth.BluetoothAdapter.checkBluetoothAddress(address.uppercase())) return false
+        val manager = context.getSystemService(CompanionDeviceManager::class.java) ?: return false
+        return isCompanion(manager, address)
+    }
+
     @Suppress("DEPRECATION")
     private fun isCompanion(manager: CompanionDeviceManager, address: String): Boolean =
         runCatching { manager.associations.any { it.equals(address, ignoreCase = true) } }.getOrDefault(false)

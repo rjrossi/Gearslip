@@ -114,6 +114,18 @@ object Frames {
     private const val MAX_BUFFERED_SIZE = 32 * 1024 * 1024
 
     /**
+     * Most the car may send as one message on [channel]. Far below [MAX_MESSAGE_SIZE], which only
+     * the phone's own sends (video) need: the car's biggest message is its service discovery
+     * answer, and everything else it sends is an ack, a touch or a status. Parsing a message costs
+     * many times its size in objects, so a hostile car must not get to pick a huge one.
+     */
+    internal fun maxIncomingSize(channel: Int): Int =
+        if (channel == CHANNEL_CONTROL) MAX_CONTROL_INCOMING else MAX_CHANNEL_INCOMING
+
+    private const val MAX_CONTROL_INCOMING = 256 * 1024
+    private const val MAX_CHANNEL_INCOMING = 128 * 1024
+
+    /**
      * Pulls whole frames out of an accumulating buffer.
      *
      * A read() on the accessory descriptor returns one bulk transfer, which is usually one
@@ -147,7 +159,7 @@ object Frames {
             val messageSize = if (frameType == TYPE_FIRST) {
                 var size = 0L
                 for (i in 4..7) size = (size shl 8) or (pending[i].toLong() and 0xff)
-                if (size !in 2..MAX_MESSAGE_SIZE.toLong()) throw IOException("Invalid fragmented message length: $size")
+                if (size !in 2..maxIncomingSize(channel).toLong()) throw IOException("Invalid fragmented message length: $size")
                 size.toInt()
             } else null
             val payload = pending.copyOfRange(headerLength, total)
@@ -176,7 +188,7 @@ object Frames {
             val first = message.first
             if (first.encrypted != frame.encrypted || first.messageType != frame.messageType) fail("Fragment flags changed")
             val expected = first.totalSize ?: fail("Missing total size")
-            if (expected !in 2..MAX_MESSAGE_SIZE || payload.size > expected - message.data.size()) fail("Fragment exceeds message length")
+            if (expected !in 2..maxIncomingSize(frame.channel) || payload.size > expected - message.data.size()) fail("Fragment exceeds message length")
             if (payload.size > MAX_BUFFERED_SIZE - buffered) fail("Fragment buffer limit exceeded")
             message.data.write(payload)
             buffered += payload.size

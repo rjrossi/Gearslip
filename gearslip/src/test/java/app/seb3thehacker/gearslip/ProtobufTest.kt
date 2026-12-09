@@ -33,4 +33,18 @@ class ProtobufTest {
         assertTrue(dump.contains("#1 varint = 5"))
         assertTrue(dump.contains("#2 (hidden, 37 bytes)"))
     }
+
+    @Test fun `a message of countless tiny fields is treated as malformed`() {
+        val many = ByteArray(2 * 20_000) { if (it % 2 == 0) 8 else 1 }
+        assertTrue(Wire.fields(many).isEmpty())
+        val fine = ByteArray(2 * 100) { if (it % 2 == 0) 8 else 1 }
+        assertEquals(100, Wire.fields(fine).size)
+    }
+
+    @Test fun `a packed field cannot list an unbounded number of values`() {
+        val packed = byteArrayOf(10) + Protobuf.varint(200_000L) + ByteArray(200_000) { 1 }
+        assertNull(Wire.repeatedLongs(Wire.fields(packed), 1))
+        val small = byteArrayOf(10, 3, 1, 2, 3)
+        assertEquals(listOf(1L, 2L, 3L), Wire.repeatedLongs(Wire.fields(small), 1))
+    }
 }

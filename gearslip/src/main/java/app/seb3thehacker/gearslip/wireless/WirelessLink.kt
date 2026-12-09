@@ -106,6 +106,8 @@ object WirelessLink {
     @Volatile private var activeSsid: String? = null
     /** The car's network once joined, for connecting again on it. */
     @Volatile private var joinedNet: Network? = null
+    /** The phone's address and prefix length on the joined car network: where the car's address must lie. */
+    @Volatile private var carSubnet: Pair<String, Int>? = null
     /** Bumped on each Wi-Fi join and on stop, so an older run of TCP tries ends instead of racing the new one. */
     @Volatile private var tcpRun = 0
     /** The socket reached the car's projection: whatever ends the start-up now, it isn't retried. */
@@ -181,6 +183,13 @@ object WirelessLink {
         }
     }
 
+    /** The car sent something unusable or unsafe: say so, end the try and don't retry it. */
+    private fun refuseCar(reason: String) {
+        SessionStatus.failed("Car's details were refused", reason)
+        noRetry = true
+        endTry()
+    }
+
     /** Ends this try: the Bluetooth read loop stops, and [startUp] decides whether to go again. */
     private fun endTry() {
         runCatching { rfcomm?.close() }
@@ -214,6 +223,7 @@ object WirelessLink {
         network = null
         activeSsid = null
         joinedNet = null
+        carSubnet = null
     }
 
     /** A stable id for this phone as this app sees it, standing in for the serial a real phone sends. */
@@ -285,7 +295,15 @@ object WirelessLink {
                     MSG_START_REQUEST -> {
                         val f = Wire.fields(body)
                         val ip = f.firstOrNull { it.number == 1 && it.wireType == 2 }?.bytes?.decodeToString().orEmpty()
-                        val port = Wire.varint(f, 2)?.toInt() ?: 0
+                        val rawPort = Wire.varint(f, 2) ?: 0L
+                        if (!CarEndpoint.isCarAddress(ip) || !CarEndpoint.isCarPort(rawPort)) {
+                            // The car names where the phone connects next. Only a private IPv4 address
+                            // and an ordinary port are taken; anything else is not a car's.
+                            log.w("<- StartRequest: refusing an address or port that isn't a car's (port $rawPort)")
+                            refuseCar("The car gave an address Gearslip won't connect to.")
+                            continue
+                        }
+                        val port = rawPort.toInt()
                         log.i("<- StartRequest: projection at $ip:$port")
                         target = ip to port
                         // The car asks again while the connection it got still hasn't heard from
@@ -322,6 +340,13 @@ object WirelessLink {
                         // carries on, so the repeat is ignored while that network is in use.
                         if (ssid == activeSsid) {
                             log.i("InfoResponse again for \"$ssid\", which the phone is already on - ignoring it")
+                            continue
+                        }
+                        if (!CarEndpoint.isSsid(ssid) || !CarEndpoint.isPassphrase(password) ||
+                            (bssid.isNotEmpty() && !CarEndpoint.isMacAddress(bssid))
+                        ) {
+                            log.w("<- InfoResponse: refusing Wi-Fi details that aren't valid")
+                            refuseCar("The car gave Wi-Fi details Gearslip can't use.")
                             continue
                         }
                         val join = { ip: String, port: Int -> joinWifi(context, output, name, ssid, password, bssid, ip, port) }
@@ -431,7 +456,18 @@ object WirelessLink {
             }
         }, "gearslip-wireless-knock").apply { isDaemon = true; start() }
         return try {
-            server.accept(LISTEN_MS).also {
+            // Only the chosen car is taken. Any bonded device can reach this service, so a
+            // different one is hung up on and the wait goes on for the right one.
+            val deadline = System.currentTimeMillis() + LISTEN_MS
+            var accepted = server.accept(LISTEN_MS)
+            while (!CarEndpoint.sameDevice(accepted.remoteDevice?.address, device.address)) {
+                log.w("Bluetooth: a device other than $name connected to the Android Auto service - hanging up on it")
+                runCatching { accepted.close() }
+                val left = (deadline - System.currentTimeMillis()).toInt()
+                if (left <= 0) throw IOException("timed out")
+                accepted = server.accept(left)
+            }
+            accepted.also {
                 if (!done.compareAndSet(false, true)) runCatching { knocked.get()?.close() }
                 val from = runCatching { it.remoteDevice.name }.getOrNull() ?: "a device"
                 log.i("Bluetooth: $from connected to the Android Auto service")
@@ -491,8 +527,16 @@ object WirelessLink {
                 joinedNet = net
                 // Real phones report the join over Bluetooth before opening TCP, and some cars
                 // only start listening once they hear it.
-                val phoneIp = manager.getLinkProperties(net)?.linkAddresses
-                    ?.firstOrNull { it.address is java.net.Inet4Address }?.address?.hostAddress.orEmpty()
+                val phoneAddress = manager.getLinkProperties(net)?.linkAddresses
+                    ?.firstOrNull { it.address is java.net.Inet4Address }
+                val phoneIp = phoneAddress?.address?.hostAddress.orEmpty()
+                carSubnet = phoneAddress?.let { phoneIp to it.prefixLength }
+                // The car must be on the network it just had the phone join, not somewhere else.
+                if (phoneAddress != null && !CarEndpoint.inSubnet(ip, phoneIp, phoneAddress.prefixLength)) {
+                    log.w("Wi-Fi: the car's address $ip is outside the network it asked the phone to join - refusing it")
+                    refuseCar("The car's address isn't on its own Wi-Fi network.")
+                    return
+                }
                 runCatching {
                     send(output, MSG_START_RESPONSE, Protobuf.stringField(1, phoneIp) + Protobuf.varintField(3, STATUS_SUCCESS))
                     send(output, MSG_CONNECTION_STATUS, Protobuf.varintField(1, STATUS_SUCCESS))
@@ -594,12 +638,19 @@ object WirelessLink {
     /** Another network the phone has with an address in the car's /24, or null. */
     private fun mainOnCarNetwork(context: Context, ip: String, except: Network): Network? {
         val manager = context.getSystemService(ConnectivityManager::class.java) ?: return null
-        val prefix = ip.substringBeforeLast('.') + "."
+        // The car's address must fall inside the network's own subnet (its prefix length), not
+        // merely start the same way, or a claimed 192.168.1.x would match the user's home network.
         return manager.allNetworks.firstOrNull { candidate ->
             candidate != except && manager.getLinkProperties(candidate)?.linkAddresses
-                ?.any { it.address is java.net.Inet4Address && it.address.hostAddress?.startsWith(prefix) == true } == true
+                ?.any {
+                    it.address is java.net.Inet4Address &&
+                        CarEndpoint.inSubnet(ip, it.address.hostAddress.orEmpty(), it.prefixLength)
+                } == true
         }
     }
+
+    private fun onCarSubnet(ip: String): Boolean =
+        carSubnet?.let { (network, prefix) -> CarEndpoint.inSubnet(ip, network, prefix) } == true
 
     private fun connectTcp(context: Context, output: OutputStream, name: String, net: Network, ip: String, port: Int, run: Int) {
         SessionStatus.connecting("Wi-Fi: reaching $name")
@@ -623,7 +674,10 @@ object WirelessLink {
                 if (main != null && attempt == 0) log.i("TCP: the phone's main Wi-Fi is on the car's network, using it")
                 val socket = when {
                     main != null -> main.socketFactory.createSocket()
-                    lostNetwork == net || bindRefused -> Socket()
+                    // The phone's ordinary route is only for an address on the car's own network.
+                    // Anything else is refused rather than sent wherever the default route leads.
+                    (lostNetwork == net || bindRefused) && onCarSubnet(ip) -> Socket()
+                    lostNetwork == net || bindRefused -> throw IOException("the car's address isn't on its network - not connecting")
                     else -> net.socketFactory.createSocket()
                 }
                 socket.tcpNoDelay = true

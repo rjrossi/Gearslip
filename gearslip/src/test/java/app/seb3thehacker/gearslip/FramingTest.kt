@@ -91,4 +91,20 @@ class FramingTest {
         parser.append(frame, frame.size)
         assertThrows(IOException::class.java) { parser.next() }
     }
+
+    private fun parserWith(channel: Int, total: Int) = Frames.Parser().apply {
+        val frame = Frames.build(channel, false, ByteArray(100), Frames.MESSAGE_SPECIFIC, Frames.TYPE_FIRST, total)
+        append(frame, frame.size)
+    }
+
+    @Test fun `a car cannot announce a huge message on a channel`() {
+        assertThrows(IOException::class.java) { parserWith(5, 16 * 1024 * 1024).next() }
+    }
+
+    @Test fun `channel messages are capped lower than the control channel`() {
+        // 200 KB is fine for service discovery on the control channel, too big for any other channel.
+        assertNotNull(parserWith(Frames.CHANNEL_CONTROL, 200 * 1024).next())
+        assertThrows(IOException::class.java) { parserWith(5, 200 * 1024).next() }
+        assertThrows(IOException::class.java) { parserWith(Frames.CHANNEL_CONTROL, 300 * 1024).next() }
+    }
 }
