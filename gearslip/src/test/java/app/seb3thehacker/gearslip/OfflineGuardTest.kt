@@ -46,7 +46,9 @@ class OfflineGuardTest {
         val srcDir = File(module, "src")
         srcDir.listFiles { f -> f.isDirectory && f.name != "online" }!!.forEach { dir ->
             val m = File(dir, "AndroidManifest.xml")
-            if (dir.name != "main" && m.isFile) assertTrue("${m.path} must not ask for INTERNET", "permission.INTERNET" !in m.readText())
+            // A tools:node="remove" entry takes the permission away, which is what the offline flavor needs.
+            val text = if (m.isFile) m.readText().replace(Regex("""<uses-permission[^>]*tools:node="remove"[^>]*/>"""), "") else ""
+            if (dir.name != "main" && m.isFile) assertTrue("${m.path} must not ask for INTERNET", "permission.INTERNET" !in text)
         }
         assertTrue("the online flavor adds INTERNET", "permission.INTERNET" in File(srcDir, "online/AndroidManifest.xml").readText())
     }
